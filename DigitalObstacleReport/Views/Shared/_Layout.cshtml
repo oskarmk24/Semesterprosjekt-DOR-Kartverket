@@ -47,6 +47,12 @@
                 <partial name="_LoginPartial" />
             </div>
         }
+
+        @* Rollebasert navigasjon for innloggede brukere *@
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <partial name="_MainNav" />
+        }
     </header>
 
     @* Main content area where individual view content is rendered *@
@@ -59,7 +65,7 @@
     @* Footer with copyright and privacy policy link *@
     <footer class="border-t bg-white text-sm text-gray-600">
         <div class="container py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; 2025 - Digital Obstacle Report</p>
+            <p>&copy; @DateTime.Now.Year - Digital Obstacle Report</p>
             <p>
                 <a class="text-indigo-700 hover:underline"
                    asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>

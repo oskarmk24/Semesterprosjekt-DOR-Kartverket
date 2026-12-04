@@ -1,0 +1,72 @@
+@*
+    Rollebasert hovednavigasjon under toppteksten. Gir hver rolle direkte lenker til sine viktigste sider,
+    slik at brukeren ikke må gå via tittelen ("Digital Obstacle Report") for å komme tilbake til dashbordet.
+    Rollene prioriteres i samme rekkefølge som HomeController sender brukere til dashbord.
+*@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var links = new List<(string Text, string Controller, string Action, string? Id)>();
+
+    if (User.IsInRole("Registrar"))
+    {
+        links.Add(("Dashboard", "Registrar", "Index", null));
+        links.Add(("Pending", "Registrar", "Pending", null));
+        links.Add(("All reports", "Reports", "Index", null));
+        links.Add(("Map", "Obstacle", "Map", null));
+        links.Add(("Organizations", "Organization", "Index", null));
+        links.Add(("Users", "UserManagement", "Index", null));
+    }
+    else if (User.IsInRole("OrganizationManager"))
+    {
+        links.Add(("Dashboard", "OrganizationManager", "Index", null));
+        var organizationId = (await UserManager.GetUserAsync(User))?.OrganizationId;
+        if (organizationId != null)
+        {
+            links.Add(("Organization reports", "Organization", "Reports", organizationId.ToString()));
+        }
+        links.Add(("Map", "Obstacle", "Map", null));
+    }
+    else if (User.IsInRole("Pilot"))
+    {
+        links.Add(("Dashboard", "Pilot", "Index", null));
+        links.Add(("New report", "Obstacle", "DataForm", null));
+        links.Add(("Drafts", "Obstacle", "Drafts", null));
+        links.Add(("My reports", "Pilot", "MyReports", null));
+        links.Add(("Map", "Obstacle", "Map", null));
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        links.Add(("Dashboard", "Home", "Index", null));
+        links.Add(("All reports", "Reports", "Index", null));
+        links.Add(("Map", "Obstacle", "Map", null));
+        links.Add(("Organizations", "Organization", "Index", null));
+        links.Add(("Users", "UserManagement", "Index", null));
+        links.Add(("Roles", "Role", "Index", null));
+    }
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    bool IsActive(string controller, string action) =>
+        string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(action, currentAction, StringComparison.OrdinalIgnoreCase);
+}
+
+@if (links.Count > 0)
+{
+    <nav aria-label="Main" class="border-t border-gray-100">
+        <ul class="container flex gap-1 overflow-x-auto text-sm">
+            @foreach (var link in links)
+            {
+                var active = IsActive(link.Controller, link.Action);
+                <li class="shrink-0">
+                    <a asp-area="" asp-controller="@link.Controller" asp-action="@link.Action" asp-route-id="@link.Id"
+                       aria-current="@(active ? "page" : null)"
+                       class="inline-block border-b-2 px-3 py-2.5 transition-colors @(active ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900")">
+                        @link.Text
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
