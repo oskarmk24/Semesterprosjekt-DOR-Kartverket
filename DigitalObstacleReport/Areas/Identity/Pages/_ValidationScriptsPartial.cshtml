@@ -1,0 +1,7 @@
+@*
+    Overstyrer valideringsskriptene fra ASP.NET Core Identity UI. Standardversjonen henter
+    jQuery Validation fra cdnjs utenfor Development, noe applikasjonens Content Security Policy
+    blokkerer (og den lokale reserven feilet integritetssjekken), så klientvalidering på
+    innlogging, registrering og kontosider virket ikke. Bruker de samme lokale filene som resten av appen.
+*@
+<partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />

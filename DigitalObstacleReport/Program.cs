@@ -92,9 +92,9 @@ app.Use(async (context, next) =>
     // Bygg CSP policy string
     var csp = "default-src 'self'; " +
               // Tillat scripts fra egen domene og CDN-ressurser
-              "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; " +
+              "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; " +
               // Tillat styles fra egen domene, CDN-ressurser og Google Fonts
-              "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://fonts.googleapis.com https://cdn.jsdelivr.net; " +
+              "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; " +
               // Tillat fonts fra Google Fonts
               "font-src 'self' https://fonts.gstatic.com; " +
               // Tillat bilder fra egen domene, CDN-ressurser og OpenStreetMap tiles

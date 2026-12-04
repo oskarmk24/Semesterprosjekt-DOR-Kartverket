@@ -372,13 +372,18 @@
     }
 </style>
 
+@section Styles {
+    <partial name="_LeafletStylesPartial" />
+    <link rel="stylesheet" href="~/lib/leaflet.locatecontrol/dist/L.Control.Locate.min.css" asp-append-version="true" />
+}
+
 @section Scripts {
     @* Client-side validation scripts *@
     <partial name="_ValidationScriptsPartial" />
 
-    @* Leaflet LocateControl plugin for user location detection *@
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.85.1/dist/L.Control.Locate.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.85.1/dist/L.Control.Locate.min.js" charset="utf-8"></script>
+    @* Leaflet og LocateControl-pluginen for brukerens posisjon (selvhostet) *@
+    <partial name="_LeafletScriptsPartial" />
+    <script src="~/lib/leaflet.locatecontrol/dist/L.Control.Locate.min.js" asp-append-version="true"></script>
     
     <script>
         @* Configure jQuery Validate to include hidden inputs (like ObstacleLocation) in validation *@
@@ -935,7 +940,7 @@
                 var btnPoint = L.DomUtil.create('a', 'mode-btn', container);
                 btnPoint.href = '#'; btnPoint.title = 'Point'; btnPoint.setAttribute('aria-label','Point');
                 @* Use Leaflet's standard marker icon *@
-                btnPoint.innerHTML = '<img src="https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png" alt="Point">';
+                btnPoint.innerHTML = '<img src="/lib/leaflet/dist/images/marker-icon.png" alt="Point">';
 
                 @* Line mode button *@
                 var btnLine = L.DomUtil.create('a', 'mode-btn', container);

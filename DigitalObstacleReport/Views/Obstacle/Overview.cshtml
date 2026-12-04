@@ -83,75 +83,8 @@
                     }
                 </p>
                 @* Map container for displaying obstacle location *@
-                <div id="map2" style="height: 320px;" class="rounded-xl ring-1 ring-gray-200"></div>
+                <div id="map2" data-report-map="@Model.ObstacleLocation" style="height: 320px;" class="rounded-xl ring-1 ring-gray-200"></div>
             </div>
-
-            @* Leaflet map library and polyline decorator plugin *@
-            <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-            <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-            <script src="https://unpkg.com/leaflet-polylinedecorator@1.7.0/dist/leaflet.polylineDecorator.min.js"></script>
-
-            <script>
-                @* Initialize map and display obstacle location (Point or LineString) *@
-
-                    try
-                    {
-                        @* Initialize map first so tiles load even if parsing fails *@
-                        var map2 = L.map('map2');
-                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap contributors'}).addTo(map2);
-                        @* Default view centered on Norway *@
-                        map2.setView([59.91, 10.75], 5);
-
-                        @* Parse location JSON (may be double-encoded) *@
-                        var raw = @Html.Raw(Json.Serialize(Model.ObstacleLocation));
-                        var geo = JSON.parse(raw);
-                        if (typeof geo === 'string') { try { geo = JSON.parse(geo); } catch(_) {} }
-
-                        @* Support both Point and LineString obstacle types on overview map *@
-                        if (geo && geo.type === 'LineString' && Array.isArray(geo.coordinates)) {
-                            var latlngs = geo.coordinates.map(function(c){ return [c[1], c[0]]; });
-                            var pl = L.polyline(latlngs, { color: 'red', weight: 4, opacity: 1, lineCap: 'butt' }).addTo(map2);
-                            @* Add start and end circle markers *@
-                            if (latlngs.length > 0) {
-                                var start = latlngs[0];
-                                var end = latlngs[latlngs.length - 1];
-                                L.circleMarker(start, { radius: 4, color: '#000', weight: 2, fillColor: 'red', fillOpacity: 1 }).addTo(map2).bringToFront();
-                                L.circleMarker(end,   { radius: 4, color: '#000', weight: 2, fillColor: 'red', fillOpacity: 1 }).addTo(map2).bringToFront();
-                            }
-                            @* Add decorative dots along line if polyline decorator plugin is available *@
-                            if (L && typeof L.polylineDecorator === 'function') {
-                                L.polylineDecorator(pl, {
-                                    patterns: [
-                                        {
-                                            offset: 0,
-                                            repeat: '80px',
-                                            symbol: L.Symbol.marker({
-                                                rotate: false,
-                                                markerOptions: { radius: 4, color: '#000', weight: 2, fillColor: 'red', fillOpacity: 1 }
-                                            })
-                                        }
-                                    ]
-                                }).addTo(map2);
-                            }
-                            map2.fitBounds(pl.getBounds(), { padding: [20, 20] });
-                        } else if (geo && geo.type === 'Point' && Array.isArray(geo.coordinates)) {
-                            @* Handle Point type obstacle *@
-                            var lng = geo.coordinates[0];
-                            var lat = geo.coordinates[1];
-                            map2.setView([lat, lng], 13);
-                            L.marker([lat, lng]).addTo(map2);
-                        } else {
-                            @* Fallback: center on Norway if format is unknown *@
-                            map2.setView([60.39, 5.32], 6);
-                        }
-                    }
-
-                    catch (error)
-                    {
-                        console.warn('Could not parse location JSON', error);
-                    }
-
-            </script>
         }
 
         @* Back to home button *@
@@ -163,3 +96,11 @@
         </div>
     </div>
 </section>
+
+@section Styles {
+    <partial name="_LeafletStylesPartial" />
+}
+
+@section Scripts {
+    <partial name="_ReportMapScriptsPartial" />
+}
