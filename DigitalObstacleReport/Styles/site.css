@@ -1,0 +1,192 @@
+/*
+ * Kilde for wwwroot/css/site.css. Bygg med `npm run build:css` (se package.json).
+ * Egne stiler ligger etter utilities slik at de, som før, overstyrer Tailwind-klasser.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Registreringsskjema for hinder (Obstacle/DataForm) ---------- */
+#mapWrapper { 
+    transition: all 0.3s ease; 
+    position: relative; /* Make it a positioning context for the button */
+}
+#mapWrapper.map-fullscreen { 
+    position: fixed; 
+    inset: 0; 
+    z-index: 30; 
+    width: 100%; 
+    max-width: none; 
+    margin: 0; 
+    padding: 0; 
+    display: flex; 
+    justify-content: stretch; 
+    align-items: stretch; 
+    background-color: #20293b; 
+}
+#mapWrapper.map-fullscreen .map-card { 
+    position: relative; 
+    width: 100%; 
+    height: 100%; 
+    max-width: none; 
+    border: none; 
+    border-radius: 0; 
+    padding: 0; 
+    box-shadow: none; 
+    background: transparent; 
+    display: flex; 
+    flex-direction: column; 
+}
+#mapWrapper.map-fullscreen header { 
+    position: absolute; 
+    top: 1.5rem; 
+    left: 1.5rem; 
+    margin: 0; 
+    padding: 0.75rem 1.25rem; 
+    border-radius: 0.75rem; 
+    background-color: rgba(15, 23, 42, 0.75); 
+    color: #f8fafc; 
+    z-index: 40; 
+}
+#mapWrapper.map-fullscreen #coordsHint { 
+    position: absolute; 
+    bottom: 1.5rem; 
+    left: 1.5rem; 
+    margin: 0; 
+    padding: 0.65rem 1rem; 
+    border-radius: 0.75rem; 
+    background-color: rgba(15, 23, 42, 0.65); 
+    color: #e2e8f0; 
+    z-index: 40; 
+}
+#mapWrapper.map-fullscreen header h1 { color: inherit; }
+#mapWrapper.map-fullscreen #map { height: 100%; border-radius: 0; }
+
+/* Toggle button styling - positioned relative to mapWrapper */
+.toggle-map-button {
+    position: absolute;
+    z-index: 1000; /* Higher than Leaflet controls (usually 400) */
+    width: 44px;
+    height: 44px;
+    border-radius: 0.75rem;
+    background-color: rgba(15, 23, 42, 0.75);
+    color: #f8fafc;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* When map is in fullscreen - position in top right of screen */
+#mapWrapper.map-fullscreen .toggle-map-button {
+    top: 1.5rem;
+    right: 1.5rem;
+}
+
+/* When map is NOT fullscreen - position in top right of the map card */
+#mapWrapper:not(.map-fullscreen) .toggle-map-button {
+    top: 1.5rem;
+    right: 1.5rem;
+    background-color: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+}
+
+/* Position relative to map-card when not fullscreen */
+#mapWrapper:not(.map-fullscreen) .map-card {
+    position: relative;
+}
+
+.toggle-map-button:hover {
+    background-color: rgba(15, 23, 42, 0.9);
+    transform: scale(1.05);
+}
+
+#mapWrapper:not(.map-fullscreen) .toggle-map-button:hover {
+    background-color: #f9fafb;
+}
+
+.toggle-map-button:active {
+    transform: scale(0.95);
+}
+
+.toggle-map-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+body.map-lock { overflow: hidden; }
+
+#map {
+    height: 400px;
+}
+
+/* Toggle switch styles */
+.switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #e5e7eb; transition: .2s; border-radius: 9999px; }
+.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; transition: .2s; border-radius: 9999px; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+input:checked + .slider { background-color: #2563eb; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+/* Keep native slider styles (accent color handles fill) */
+
+/* Leaflet custom control button styles */
+.leaflet-bar .mode-btn { width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+.leaflet-bar .mode-btn:hover { background: #f4f4f4; }
+.leaflet-bar .mode-btn.active { background: #e5e7eb; }
+.leaflet-bar .mode-btn svg { width: 16px; height: 16px; display: block; }
+.leaflet-bar .mode-btn img { width: 16px; height: 24px; display: block; object-fit: contain; }
+.obstacle-type-button { width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 1rem; border: 1px solid #d1d5db; background-color: #ffffff; color: #1f2937; padding: 0.9rem 1.25rem; font-size: 1rem; font-weight: 500; transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease; }
+.obstacle-type-button:hover { background-color: #f8fafc; border-color: #cbd5f5; }
+.obstacle-type-button:focus { outline: none; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); border-color: #6366f1; }
+.obstacle-type-button.obstacle-type-selected { background-color: #eef2ff; border-color: #6366f1; color: #1e1b4b; box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.25); }
+.obstacle-type-label { display: flex; align-items: center; justify-content: center; }
+
+/* Styling for popup-melding */
+.location-warning-popup .leaflet-popup-content-wrapper {
+    background-color: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.location-warning-popup .leaflet-popup-content {
+    margin: 10px;
+    font-size: 14px;
+    color: #92400e;
+}
+
+.location-warning-popup .leaflet-popup-tip {
+    background-color: #fef3c7;
+    border: 1px solid #f59e0b;
+}
+
+/* ---------- Personvernsiden (Home/Privacy) ---------- */
+.privacy-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.privacy-content h2 {
+    color: #0066cc;
+    margin-bottom: 20px;
+}
+
+.privacy-content h3 {
+    color: #333;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+.privacy-content p {
+    line-height: 1.6;
+    margin-bottom: 15px;
+    color: #555;
+}

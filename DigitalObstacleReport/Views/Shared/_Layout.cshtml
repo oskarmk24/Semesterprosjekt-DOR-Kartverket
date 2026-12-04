@@ -10,19 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Digital Obstacle Report</title>
 
-    @* Tailwind CSS via CDN - for production, use a proper build pipeline *@
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-          theme: {
-            extend: {
-              container: { center: true, padding: { DEFAULT: '1rem', md: '1.5rem' } }
-            }
-          }
-        }
-    </script>
-
-    @* Application-specific stylesheets *@
+    @* Applikasjonens stilark: Tailwind bygget fra Styles/site.css (npm run build:css) *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/DigitalObstacleReport.styles.css" asp-append-version="true" />
     @* Side-spesifikke stilark, f.eks. Leaflet på sider med kart *@

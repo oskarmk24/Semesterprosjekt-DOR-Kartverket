@@ -83,27 +83,23 @@ app.UseHttpsRedirection();
 
 /// <summary>
 /// Content Security Policy (CSP) middleware for å beskytte mot XSS-angrep.
-/// Konfigurerer CSP-headere som begrenser hvilke ressurser som kan lastes inn.
-/// Tillater eksterne CDN-ressurser som brukes i applikasjonen (Tailwind CSS, Leaflet, Google Fonts).
-/// I produksjon bør inline scripts fjernes og flyttes til egne filer.
+/// Alle skript, stilark og fonter serveres fra applikasjonen selv (wwwroot), og inline-skript
+/// er ikke tillatt. Inline style-attributter er tillatt fordi markupen og Leaflet bruker dem.
+/// Eneste eksterne ressurs er kartfliser fra OpenStreetMap.
 /// </summary>
 app.Use(async (context, next) =>
 {
-    // Bygg CSP policy string
     var csp = "default-src 'self'; " +
-              // Tillat scripts fra egen domene og CDN-ressurser
-              "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; " +
-              // Tillat styles fra egen domene, CDN-ressurser og Google Fonts
-              "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; " +
-              // Tillat fonts fra Google Fonts
-              "font-src 'self' https://fonts.gstatic.com; " +
-              // Tillat bilder fra egen domene, CDN-ressurser og OpenStreetMap tiles
-              "img-src 'self' data: https: blob:; " +
-              // Tillat karttiles fra OpenStreetMap
-              "connect-src 'self' https://*.tile.openstreetmap.org; " +
-              // Tillat objekt-embedding (for iframes hvis nødvendig)
+              // Kun egne skriptfiler; ingen inline-skript eller onclick-attributter
+              "script-src 'self'; " +
+              // Egne stilark, pluss inline style-attributter
+              "style-src 'self' 'unsafe-inline'; " +
+              "font-src 'self'; " +
+              // Kartfliser fra OpenStreetMap; data: brukes av Leaflet for ikoner
+              "img-src 'self' data: https://*.tile.openstreetmap.org; " +
+              // fetch() går kun mot egen API (godkjente hinder til kartet)
+              "connect-src 'self'; " +
               "object-src 'none'; " +
-              // Blokker alle andre ressurser
               "base-uri 'self'; " +
               // Forhindre clickjacking
               "frame-ancestors 'self';";

@@ -52,6 +52,33 @@ jobs:
           name: test-results
           path: TestResults
 
+  styles:
+    name: Tailwind stylesheet up to date
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DigitalObstacleReport
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: DigitalObstacleReport/package-lock.json
+
+      - run: npm ci
+
+      # wwwroot/css/site.css er bygget og sjekket inn. Feiler hvis noen har endret
+      # views eller skript uten å bygge stilarket på nytt.
+      - name: Check that site.css matches the sources
+        run: |
+          npm run build:css
+          if ! git diff --quiet -- wwwroot/css/site.css; then
+            echo "::error file=DigitalObstacleReport/wwwroot/css/site.css::site.css is out of date. Run 'npm run build:css' in DigitalObstacleReport/ and commit the result."
+            exit 1
+          fi
+
   docker:
     name: Docker image
     runs-on: ubuntu-latest

@@ -54,11 +54,14 @@
                     @{
                         var status = ViewBag.SystemStatus as string ?? "Unknown";
                         var statusColor = ViewBag.SystemStatusColor as string ?? "gray";
+                        // Hele klassenavn (ikke "text-" + farge) slik at Tailwind finner dem ved bygging
+                        var statusTextClass = statusColor switch { "green" => "text-green-600", "red" => "text-red-600", _ => "text-gray-600" };
+                        var statusBgClass = statusColor switch { "green" => "bg-green-100", "red" => "bg-red-100", _ => "bg-gray-100" };
                     }
-                    <p class="text-lg font-semibold text-@(statusColor)-600 mt-2">@status</p>
+                    <p class="text-lg font-semibold @statusTextClass mt-2">@status</p>
                 </div>
-                <div class="p-3 bg-@(statusColor)-100 rounded-lg">
-                    <svg class="w-8 h-8 text-@(statusColor)-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-3 @statusBgClass rounded-lg">
+                    <svg class="w-8 h-8 @statusTextClass" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
