@@ -136,11 +136,21 @@ input:checked + .slider:before { transform: translateX(20px); }
 /* Keep native slider styles (accent color handles fill) */
 
 /* Leaflet custom control button styles */
-.leaflet-bar .mode-btn { width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
-.leaflet-bar .mode-btn:hover { background: #f4f4f4; }
-.leaflet-bar .mode-btn.active { background: #e5e7eb; }
-.leaflet-bar .mode-btn svg { width: 16px; height: 16px; display: block; }
-.leaflet-bar .mode-btn img { width: 16px; height: 24px; display: block; object-fit: contain; }
+/* Kartkontroller i registreringsskjemaet: 44x44 px trykkflater (anbefalt minimum for berøring),
+   siden piloter ofte bruker nettbrett. #mapWrapper gir høyere spesifisitet enn Leaflets egne regler. */
+#mapWrapper .leaflet-bar a,
+#mapWrapper .leaflet-touch .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 22px;
+}
+#mapWrapper .leaflet-bar .mode-btn { padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+#mapWrapper .leaflet-bar .mode-btn:hover { background: #f4f4f4; }
+/* Valgt tegnemodus (punkt/linje) markeres tydelig */
+#mapWrapper .leaflet-bar .mode-btn.active { background: #e0e7ff; box-shadow: inset 0 0 0 2px #6366f1; }
+#mapWrapper .leaflet-bar .mode-btn svg { width: 22px; height: 22px; display: block; }
+#mapWrapper .leaflet-bar .mode-btn img { width: 20px; height: 32px; display: block; object-fit: contain; }
 .obstacle-type-button { width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 1rem; border: 1px solid #d1d5db; background-color: #ffffff; color: #1f2937; padding: 0.9rem 1.25rem; font-size: 1rem; font-weight: 500; transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease; }
 .obstacle-type-button:hover { background-color: #f8fafc; border-color: #cbd5f5; }
 .obstacle-type-button:focus { outline: none; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); border-color: #6366f1; }
