@@ -14,6 +14,8 @@ namespace newidentitytest.Controllers
     [Authorize(Roles = "Admin,Registrar")]
     public class RoleController : Controller
     {
+        private const string AdminRole = "Admin";
+
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
 
@@ -128,6 +130,7 @@ namespace newidentitytest.Controllers
             ViewBag.UserEmail = user.Email;
             ViewBag.UserRoles = userRoles;
             ViewBag.AllRoles = allRoles.Select(r => r.Name).ToList();
+            ViewBag.CanManageAdminRole = User.IsInRole(AdminRole);
 
             return View();
         }
@@ -142,6 +145,11 @@ namespace newidentitytest.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignRole(string userId, string roleName)
         {
+            if (!CanManageRole(roleName))
+            {
+                return Forbid();
+            }
+
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
             {
@@ -174,6 +182,11 @@ namespace newidentitytest.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveRole(string userId, string roleName)
         {
+            if (!CanManageRole(roleName))
+            {
+                return Forbid();
+            }
+
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
             {
@@ -252,6 +265,16 @@ namespace newidentitytest.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// Kun administratorer kan tildele eller fjerne Admin-rollen.
+        /// Uten denne sjekken kunne en registerfører gjort seg selv (eller andre) til administrator.
+        /// </summary>
+        private bool CanManageRole(string roleName)
+        {
+            return User.IsInRole(AdminRole)
+                || !string.Equals(roleName, AdminRole, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

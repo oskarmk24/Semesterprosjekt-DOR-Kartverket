@@ -468,5 +468,93 @@ namespace newidentitytest.Tests
             // Assert
             Assert.IsType<NotFoundResult>(result);
         }
+
+        // Denne testen dekker en sikkerhetskritisk gren: registerførere kan ikke tildele Admin-rollen.
+        // Hva: sikrer at AssignRole avviser forsøk fra en registerfører på å gjøre en bruker til administrator.
+        // Hvorfor: uten sjekken kunne en registerfører eskalere egne (eller andres) rettigheter til Admin.
+        // Hvordan: kall AssignRole som Registrar med rollen "Admin", forvent ForbidResult og at AddToRoleAsync aldri kalles.
+        [Fact]
+        public async Task AssignRole_RegistrarAssigningAdmin_ReturnsForbid()
+        {
+            // Arrange
+            var (controller, userManagerMock, user) = CreateControllerForRoleChange("Registrar");
+
+            // Act
+            var result = await controller.AssignRole(user.Id, "Admin");
+
+            // Assert
+            Assert.IsType<ForbidResult>(result);
+            userManagerMock.Verify(m => m.AddToRoleAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()), Times.Never);
+        }
+
+        // Denne testen dekker en sikkerhetskritisk gren: registerførere kan ikke fjerne Admin-rollen.
+        // Hva: sikrer at RemoveRole avviser forsøk fra en registerfører på å fjerne en administrator.
+        // Hvorfor: en registerfører skal ikke kunne låse administratorer ute av systemet.
+        // Hvordan: kall RemoveRole som Registrar med rollen "admin" (annen casing), forvent ForbidResult.
+        [Fact]
+        public async Task RemoveRole_RegistrarRemovingAdmin_ReturnsForbid()
+        {
+            // Arrange
+            var (controller, userManagerMock, user) = CreateControllerForRoleChange("Registrar");
+
+            // Act
+            var result = await controller.RemoveRole(user.Id, "admin");
+
+            // Assert
+            Assert.IsType<ForbidResult>(result);
+            userManagerMock.Verify(m => m.RemoveFromRoleAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()), Times.Never);
+        }
+
+        // Denne testen dekker den tillatte grenen: administratorer kan fortsatt tildele Admin-rollen.
+        // Hva: sikrer at sikkerhetssjekken ikke blokkerer administratorer.
+        // Hvorfor: systemet må fortsatt kunne opprette nye administratorer.
+        // Hvordan: kall AssignRole som Admin med rollen "Admin", assert at AddToRoleAsync kalles.
+        [Fact]
+        public async Task AssignRole_AdminAssigningAdmin_AssignsRole()
+        {
+            // Arrange
+            var (controller, userManagerMock, user) = CreateControllerForRoleChange("Admin");
+            userManagerMock.Setup(m => m.IsInRoleAsync(user, "Admin")).ReturnsAsync(false);
+            userManagerMock.Setup(m => m.AddToRoleAsync(user, "Admin")).ReturnsAsync(IdentityResult.Success);
+
+            // Act
+            var result = await controller.AssignRole(user.Id, "Admin");
+
+            // Assert
+            Assert.IsType<RedirectToActionResult>(result);
+            userManagerMock.Verify(m => m.AddToRoleAsync(user, "Admin"), Times.Once);
+        }
+
+        private static (RoleController Controller, Mock<UserManager<ApplicationUser>> UserManagerMock, ApplicationUser User)
+            CreateControllerForRoleChange(string currentUserRole)
+        {
+            var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
+                Mock.Of<IRoleStore<IdentityRole>>(),
+                null, null, null, null);
+
+            var userManagerMock = new Mock<UserManager<ApplicationUser>>(
+                Mock.Of<IUserStore<ApplicationUser>>(),
+                null, null, null, null, null, null, null, null);
+
+            var user = new ApplicationUser { Id = "user-1", Email = "user@test.com" };
+            userManagerMock.Setup(m => m.FindByIdAsync(user.Id)).ReturnsAsync(user);
+
+            var httpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, "current-user"),
+                    new Claim(ClaimTypes.Role, currentUserRole)
+                }, "TestAuth"))
+            };
+
+            var controller = new RoleController(roleManagerMock.Object, userManagerMock.Object)
+            {
+                ControllerContext = new ControllerContext { HttpContext = httpContext },
+                TempData = new TempDataDictionary(httpContext, new MockTempDataProvider())
+            };
+
+            return (controller, userManagerMock, user);
+        }
     }
 }
