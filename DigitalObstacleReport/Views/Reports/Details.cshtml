@@ -14,7 +14,7 @@
     <header>
       @* Page title with sender and submission date *@
       <h1 class="text-2xl font-semibold">Report @Model.Report.Id</h1>
-      <p class="text-gray-600">Submitted by @Model.Sender on @Model.Report.CreatedAt.ToString("g")</p>
+      <p class="text-gray-600">Submitted by @Model.Sender on @DisplayFormat.DateAndTime(Model.Report.CreatedAt)</p>
     </header>
 
         @* Status badge and assigned registrar information *@
@@ -69,7 +69,7 @@
       </div>
       <div>
         <dt class="text-sm text-gray-600">Reported At</dt>
-        <dd class="mt-1">@Model.Report.CreatedAt.ToString("g")</dd>
+        <dd class="mt-1">@DisplayFormat.DateAndTime(Model.Report.CreatedAt)</dd>
       </div>
       <div>
         <dt class="text-sm text-gray-600">Assigned Registrar</dt>
@@ -86,7 +86,7 @@
             {
                 <div>
                     <dt class="text-sm text-gray-600">Processed</dt>
-                    <dd class="mt-1">@Model.Report.ProcessedAt.Value.ToString("MMM dd, yyyy HH:mm")</dd>
+                    <dd class="mt-1">@DisplayFormat.DateAndTime(Model.Report.ProcessedAt.Value)</dd>
                 </div>
             }
             @if (!string.IsNullOrEmpty(Model.Report.RejectionReason))

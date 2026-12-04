@@ -47,7 +47,7 @@
                             <div class="flex-1">
                                 <h3 class="font-semibold text-gray-900">@notification.Title</h3>
                                 <p class="text-gray-600 text-sm mt-1">@notification.Message</p>
-                                <p class="text-gray-400 text-xs mt-2">@notification.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+                                <p class="text-gray-400 text-xs mt-2">@DisplayFormat.DateAndTime(notification.CreatedAt)</p>
                             </div>
                             <div class="flex items-center space-x-2 ml-4">
                                 <a asp-controller="Reports" asp-action="Details" asp-route-id="@notification.ReportId" 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using DigitalObstacleReport.Formatting;
 using DigitalObstacleReport.Models;
 
 namespace DigitalObstacleReport.Data
@@ -9,9 +10,6 @@ namespace DigitalObstacleReport.Data
     /// </summary>
     public static class ReportListQueries
     {
-        /// <summary>Datoformatet som vises i listene, og som søket matcher mot.</summary>
-        public const string DisplayDateFormat = "MMM dd, yyyy";
-
         /// <summary>
         /// Projiserer rapporter til listeelementer med avsender og organisasjon (venstre-join,
         /// så rapporter uten bruker eller organisasjon fortsatt tas med).
@@ -78,7 +76,7 @@ namespace DigitalObstacleReport.Data
                     Matches(r.Sender) ||
                     Matches(r.OrganizationName) ||
                     Matches(r.ObstacleType) ||
-                    Matches(r.CreatedAt.ToString(DisplayDateFormat, CultureInfo.InvariantCulture)) ||
+                    Matches(DisplayFormat.Date(r.CreatedAt)) ||
                     Matches(r.Status) ||
                     Matches(r.ObstacleLocation))
                 .ToList();

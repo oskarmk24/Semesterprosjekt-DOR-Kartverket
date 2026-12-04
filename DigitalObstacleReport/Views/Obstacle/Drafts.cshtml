@@ -39,7 +39,7 @@
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">#@draft.Id</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">@(draft.ObstacleType ?? "-")</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@draft.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@DisplayFormat.Date(draft.CreatedAt)</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
                                 <a asp-action="EditDraft" asp-route-id="@draft.Id" class="text-indigo-600 hover:text-indigo-900">Edit</a>
                             </td>

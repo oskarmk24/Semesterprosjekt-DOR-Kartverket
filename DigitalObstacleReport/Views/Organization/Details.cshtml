@@ -34,7 +34,7 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700">Created At</label>
-                <p class="mt-1 text-sm text-gray-900">@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' HH:mm")</p>
+                <p class="mt-1 text-sm text-gray-900">@DisplayFormat.DateAndTime(Model.CreatedAt)</p>
             </div>
 
             <div>

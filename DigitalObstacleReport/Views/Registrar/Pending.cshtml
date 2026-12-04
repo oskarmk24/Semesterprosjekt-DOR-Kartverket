@@ -96,7 +96,7 @@
                         <td class="px-4 py-3">
                             <a asp-controller="Reports" asp-action="Details" asp-route-id="@r.Id" class="text-indigo-700 hover:underline">@r.Id</a>
                         </td>
-                        <td class="px-4 py-3">@r.CreatedAt.ToString("MMM dd, yyyy")</td>
+                        <td class="px-4 py-3">@DisplayFormat.Date(r.CreatedAt)</td>
                         <td class="px-4 py-3">@r.Sender</td>
                         <td class="px-4 py-3">@(!string.IsNullOrWhiteSpace(r.OrganizationName) ? r.OrganizationName : "-")</td>
                         <td class="px-4 py-3">@(r.ObstacleType ?? "-")</td>
