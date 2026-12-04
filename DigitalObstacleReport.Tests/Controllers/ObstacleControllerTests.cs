@@ -281,5 +281,104 @@ namespace DigitalObstacleReport.Tests
             var count = obstacles.Cast<object>().Count();
             Assert.Equal(2, count);
         }
+
+        // Denne testen dekker en feil ved redigering av utkast: tømte felt ble ignorert.
+        // Hva: sikrer at piloten kan fjerne beskrivelse og høyde fra et lagret utkast.
+        // Hvorfor: tidligere ble kun felt med verdi oppdatert, så en tømt beskrivelse eller høyde 0 ble aldri lagret.
+        // Hvordan: seed utkast med alle felt, send redigert skjema med tom beskrivelse og høyde 0, assert at feltene er null.
+        [Fact]
+        public async Task DataForm_EditDraft_ClearedFieldsAreSaved()
+        {
+            // Arrange
+            await using var db = await CreateDbWithDraftAsync("Obstacle_EditDraft_ClearFields");
+            var controller = CreateController(db, "pilot-1");
+
+            var edited = new ObstacleData
+            {
+                ObstacleLocation = "{\"type\":\"Point\",\"coordinates\":[10.5,59.5]}",
+                ObstacleType = "Mast",
+                ObstacleHeight = 0,
+                ObstacleDescription = ""
+            };
+
+            // Act
+            var result = await controller.DataForm(edited, "draft", id: 1);
+
+            // Assert
+            Assert.Equal("Drafts", Assert.IsType<RedirectToActionResult>(result).ActionName);
+            var draft = await db.Reports.SingleAsync();
+            Assert.Equal(ReportStatus.Draft, draft.Status);
+            Assert.Equal(edited.ObstacleLocation, draft.ObstacleLocation);
+            Assert.Equal("Mast", draft.ObstacleType);
+            Assert.Null(draft.ObstacleHeight);
+            Assert.Null(draft.ObstacleDescription);
+        }
+
+        // Denne testen dekker innsending av et redigert utkast.
+        // Hva: sikrer at et utkast som sendes inn blir Pending med de nye verdiene, uten å opprette en ny rapport.
+        // Hvorfor: piloter fullfører utkast og sender dem inn fra samme skjema.
+        [Fact]
+        public async Task DataForm_SubmitEditedDraft_BecomesPendingWithNewValues()
+        {
+            // Arrange
+            await using var db = await CreateDbWithDraftAsync("Obstacle_EditDraft_Submit");
+            var controller = CreateController(db, "pilot-1");
+
+            var edited = new ObstacleData
+            {
+                ObstacleLocation = "{\"type\":\"Point\",\"coordinates\":[10.0,59.0]}",
+                ObstacleType = "Crane",
+                ObstacleHeight = 42.6m,
+                ObstacleDescription = "Updated description"
+            };
+
+            // Act
+            await controller.DataForm(edited, "submit", id: 1);
+
+            // Assert
+            var report = await db.Reports.SingleAsync();
+            Assert.Equal(ReportStatus.Pending, report.Status);
+            Assert.Equal(43, report.ObstacleHeight);
+            Assert.Equal("Updated description", report.ObstacleDescription);
+        }
+
+        private static async Task<ApplicationDbContext> CreateDbWithDraftAsync(string databaseName)
+        {
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(databaseName)
+                .Options;
+
+            var db = new ApplicationDbContext(options);
+            db.Reports.Add(new Report
+            {
+                Id = 1,
+                UserId = "pilot-1",
+                Status = ReportStatus.Draft,
+                ObstacleLocation = "{\"type\":\"Point\",\"coordinates\":[10.0,59.0]}",
+                ObstacleType = "Crane",
+                ObstacleHeight = 30,
+                ObstacleDescription = "Old description"
+            });
+            await db.SaveChangesAsync();
+            return db;
+        }
+
+        private static ObstacleController CreateController(ApplicationDbContext db, string userId)
+        {
+            var httpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId),
+                    new Claim(ClaimTypes.Role, "Pilot")
+                }, "TestAuth"))
+            };
+
+            return new ObstacleController(db, NullLogger<ObstacleController>.Instance)
+            {
+                ControllerContext = new ControllerContext { HttpContext = httpContext },
+                TempData = new TempDataDictionary(httpContext, new MockTempDataProvider())
+            };
+        }
     }
 }

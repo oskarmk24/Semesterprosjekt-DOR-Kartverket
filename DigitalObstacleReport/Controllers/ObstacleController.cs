@@ -97,32 +97,17 @@ namespace DigitalObstacleReport.Controllers
                         .FirstOrDefaultAsync(r => r.Id == id.Value && r.UserId == userId && r.Status == ReportStatus.Draft);
                     
                     if (report == null) return NotFound();
-                    
-                    // Oppdater eksisterende draft - kun oppdater felt som har verdier
-                    report.ObstacleLocation = obstacleData.ObstacleLocation;
-                    
-                    if (!string.IsNullOrWhiteSpace(obstacleData.ObstacleType))
-                        report.ObstacleType = obstacleData.ObstacleType;
-                    
-                    if (obstacleData.ObstacleHeight > 0)
-                        report.ObstacleHeight = Convert.ToInt32(Math.Round(obstacleData.ObstacleHeight));
-                    
-                    if (!string.IsNullOrWhiteSpace(obstacleData.ObstacleDescription))
-                        report.ObstacleDescription = obstacleData.ObstacleDescription;
                 }
                 else
                 {
                     // Opprett ny rapport/draft
-                    report = new Report
-                    {
-                        ObstacleLocation = obstacleData.ObstacleLocation,
-                        ObstacleType = string.IsNullOrWhiteSpace(obstacleData.ObstacleType) ? null : obstacleData.ObstacleType,
-                        ObstacleHeight = obstacleData.ObstacleHeight > 0 ? Convert.ToInt32(Math.Round(obstacleData.ObstacleHeight)) : null,
-                        ObstacleDescription = string.IsNullOrWhiteSpace(obstacleData.ObstacleDescription) ? null : obstacleData.ObstacleDescription,
-                        UserId = userId
-                    };
+                    report = new Report { UserId = userId };
                     _dbContext.Reports.Add(report);
                 }
+
+                // Skjemaet sender alltid alle felt (forhåndsutfylt ved redigering av utkast),
+                // så verdiene kopieres direkte, også når piloten har tømt et felt.
+                ApplyFormData(report, obstacleData);
                 
                 report.Status = isDraft ? ReportStatus.Draft : ReportStatus.Pending;
                 await _dbContext.SaveChangesAsync();
@@ -146,6 +131,17 @@ namespace DigitalObstacleReport.Controllers
             }
 
             return View("Overview", obstacleData);
+        }
+
+        /// <summary>
+        /// Kopierer skjemadata til rapporten. Tomme tekstfelt lagres som null, og høyde 0 betyr "ikke oppgitt".
+        /// </summary>
+        private static void ApplyFormData(Report report, ObstacleData data)
+        {
+            report.ObstacleLocation = data.ObstacleLocation;
+            report.ObstacleType = string.IsNullOrWhiteSpace(data.ObstacleType) ? null : data.ObstacleType;
+            report.ObstacleHeight = data.ObstacleHeight > 0 ? Convert.ToInt32(Math.Round(data.ObstacleHeight)) : null;
+            report.ObstacleDescription = string.IsNullOrWhiteSpace(data.ObstacleDescription) ? null : data.ObstacleDescription;
         }
 
         /// <summary>
