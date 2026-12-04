@@ -43,8 +43,9 @@ namespace DigitalObstacleReport.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string sortBy = "CreatedAt", string sortOrder = "desc", string search = "")
         {
+            // Utkast er private for piloten som skrev dem, og vises ikke i oversikten.
             // Sortering skjer i databasen, fritekstsøket i minnet (se ReportListQueries)
-            var items = (await _db.Reports
+            var items = (await _db.Reports.Where(r => r.Status != ReportStatus.Draft)
                 .ToListItems(_db)
                 .SortBy(sortBy, sortOrder)
                 .ToListAsync())
@@ -61,14 +62,18 @@ namespace DigitalObstacleReport.Controllers
         /// Viser detaljvisning av en spesifikk rapport.
         /// Inkluderer informasjon om avsender og tildelt registerfører.
         /// Hvis brukeren har Registrar-rolle, lastes liste over tilgjengelige registerførere for tildeling.
-        /// Returnerer NotFound hvis rapporten ikke finnes.
+        /// Returnerer NotFound hvis rapporten ikke finnes, eller hvis den er et utkast som tilhører en annen bruker.
         /// </summary>
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             // Load a single report by its primary key
             var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
-            if (report == null) return NotFound();
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (report == null || (report.Status == ReportStatus.Draft && report.UserId != currentUserId))
+            {
+                return NotFound();
+            }
 
             // Try to resolve the sender (Identity user) for display
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == report.UserId);
@@ -115,7 +120,7 @@ namespace DigitalObstacleReport.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Approve(int id)
         {
-            var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
+            var report = await FindSubmittedReportAsync(id);
             if (report == null)
             {
                 TempData["ErrorMessage"] = "Report not found.";
@@ -149,7 +154,7 @@ namespace DigitalObstacleReport.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reject(int id, string rejectionReason)
         {
-            var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
+            var report = await FindSubmittedReportAsync(id);
             if (report == null)
             {
                 TempData["ErrorMessage"] = "Report not found.";
@@ -173,6 +178,15 @@ namespace DigitalObstacleReport.Controllers
 
             TempData["SuccessMessage"] = "Report rejected.";
             return RedirectToAction(nameof(Details), new { id });
+        }
+
+        /// <summary>
+        /// Henter en innsendt rapport. Utkast er ikke sendt inn og kan derfor ikke godkjennes,
+        /// avslås, tildeles eller slettes av registerførere; de behandles som om de ikke finnes.
+        /// </summary>
+        private Task<Report?> FindSubmittedReportAsync(int id)
+        {
+            return _db.Reports.FirstOrDefaultAsync(r => r.Id == id && r.Status != ReportStatus.Draft);
         }
 
         /// <summary>
@@ -232,7 +246,7 @@ namespace DigitalObstacleReport.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignRegistrar(int id, string? registrarId)
         {
-            var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
+            var report = await FindSubmittedReportAsync(id);
             if (report == null)
             {
                 TempData["ErrorMessage"] = "Report not found.";
@@ -272,7 +286,7 @@ namespace DigitalObstacleReport.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
+            var report = await FindSubmittedReportAsync(id);
             if (report == null)
             {
                 TempData["ErrorMessage"] = "Report not found.";

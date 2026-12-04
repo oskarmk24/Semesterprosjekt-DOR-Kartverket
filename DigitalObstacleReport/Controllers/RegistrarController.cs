@@ -39,7 +39,8 @@ namespace DigitalObstacleReport.Controllers
 		public async Task<IActionResult> Index()
 		{
 			// Hent totalt antall rapporter for visning i dashboard
-			var reportCount = await _db.Reports.CountAsync();
+			// Utkast er ikke sendt inn og telles ikke med
+			var reportCount = await _db.Reports.CountAsync(r => r.Status != ReportStatus.Draft);
 			ViewBag.ReportCount = reportCount;
 
 			// Hent antall ventende rapporter (effektiv tell-spørring)

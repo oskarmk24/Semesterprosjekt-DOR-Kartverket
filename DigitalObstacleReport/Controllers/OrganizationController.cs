@@ -274,7 +274,7 @@ namespace DigitalObstacleReport.Controllers
                 .ToListAsync();
 
             // Sortering skjer i databasen, fritekstsøket i minnet (se ReportListQueries)
-            var items = (await _context.Reports.Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId))
+            var items = (await _context.Reports.Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status != ReportStatus.Draft)
                 .ToListItems(_context)
                 .SortBy(sortBy, sortOrder)
                 .ToListAsync())

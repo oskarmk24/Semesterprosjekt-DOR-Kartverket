@@ -66,8 +66,9 @@ namespace DigitalObstacleReport.Controllers
                 .ToListAsync();
 
             // Beregn statistikk over rapporter fra organisasjonens medlemmer
+            // Utkast er ikke sendt inn og telles ikke med
             var totalReports = await _db.Reports
-                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId))
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status != ReportStatus.Draft)
                 .CountAsync();
 
             var pendingReports = await _db.Reports
