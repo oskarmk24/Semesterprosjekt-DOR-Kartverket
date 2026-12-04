@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using DigitalObstacleReport.Data;             // ApplicationDbContext og database-tjenester
 using DigitalObstacleReport.Models;           // ApplicationUser og domenemodeller
+using DigitalObstacleReport.Services;         // Applikasjonstjenester
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 
 /// <summary>
@@ -51,6 +52,12 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 /// Legger til MVC-tjenester med støtte for views.
 /// </summary>
 builder.Services.AddControllersWithViews();
+
+/// <summary>
+/// Tjeneste som lager varsler til piloter når rapportene deres behandles.
+/// Scoped slik at den deler DbContext (og dermed transaksjon) med controlleren.
+/// </summary>
+builder.Services.AddScoped<ReportNotificationService>();
 
 var app = builder.Build();
 

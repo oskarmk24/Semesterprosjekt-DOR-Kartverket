@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using DigitalObstacleReport.Data;
 using DigitalObstacleReport.Models;
+using DigitalObstacleReport.Services;
 
 namespace DigitalObstacleReport.Controllers
 {
@@ -22,15 +23,19 @@ namespace DigitalObstacleReport.Controllers
         // EF Core database context injected via DI container
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ReportNotificationService _notifications;
 
         /// <summary>
-        /// Initialiserer controlleren med ApplicationDbContext og UserManager for databaseoperasjoner og brukerhåndtering.
+        /// Initialiserer controlleren med ApplicationDbContext, UserManager og tjenesten for pilotvarsler.
         /// </summary>
-        public ReportsController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+        public ReportsController(
+            ApplicationDbContext db,
+            UserManager<ApplicationUser> userManager,
+            ReportNotificationService notifications)
         {
-            // Store the injected DbContext for later queries
             _db = db ?? throw new ArgumentNullException(nameof(db));
             _userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
+            _notifications = notifications ?? throw new ArgumentNullException(nameof(notifications));
         }
 
         /// <summary>
@@ -127,15 +132,13 @@ namespace DigitalObstacleReport.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Rpport status oppdateres
             report.Status = ReportStatus.Approved;
             report.ProcessedAt = DateTime.UtcNow;
-            report.RejectionReason = null; // Clear any previous rejection reason
+            report.RejectionReason = null; // Fjern eventuell tidligere avslagsbegrunnelse
 
+            // Statusendringen og varselet til piloten lagres samlet
+            await _notifications.AddDecisionNotificationAsync(report, CurrentUserId);
             await _db.SaveChangesAsync();
-
-            // Lager notifikasjon for piloten
-            await CreateNotificationForPilotAsync(report, ReportStatus.Approved, null);
 
             TempData["SuccessMessage"] = "Report approved.";
             return RedirectToAction(nameof(Details), new { id });
@@ -172,9 +175,9 @@ namespace DigitalObstacleReport.Controllers
             report.RejectionReason = rejectionReason;
             report.ProcessedAt = DateTime.UtcNow;
 
+            // Statusendringen og varselet til piloten lagres samlet
+            await _notifications.AddDecisionNotificationAsync(report, CurrentUserId);
             await _db.SaveChangesAsync();
-
-            await CreateNotificationForPilotAsync(report, ReportStatus.Rejected, rejectionReason);
 
             TempData["SuccessMessage"] = "Report rejected.";
             return RedirectToAction(nameof(Details), new { id });
@@ -189,51 +192,7 @@ namespace DigitalObstacleReport.Controllers
             return _db.Reports.FirstOrDefaultAsync(r => r.Id == id && r.Status != ReportStatus.Draft);
         }
 
-        /// <summary>
-        /// Oppretter en notifikasjon til piloten når deres rapport er behandlet (godkjent eller avslått).
-        /// Henter navnet på registerføreren/admin som behandlet rapporten.
-        /// Oppretter notifikasjon med passende tittel og melding basert på status.
-        /// Hvis rapporten er avslått, inkluderes avslagsbegrunnelsen i meldingen.
-        /// Returnerer uten å gjøre noe hvis rapporten ikke har en tilknyttet userId.
-        /// </summary>
-        private async Task CreateNotificationForPilotAsync(Report report, string status, string? rejectionReason)
-        {
-            if (string.IsNullOrEmpty(report.UserId))
-                return;
-
-            // Get the name of the registrar/admin who processed the report
-            var registrarName = "a registrar";
-            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!string.IsNullOrEmpty(currentUserId))
-            {
-                var registrar = await _db.Users.FirstOrDefaultAsync(u => u.Id == currentUserId);
-                if (registrar != null)
-                {
-                    registrarName = registrar.Email ?? registrar.UserName ?? "a registrar";
-                }
-            }
-
-            var title = status == ReportStatus.Approved 
-                ? $"Report #{report.Id} approved" 
-                : $"Report #{report.Id} rejected";
-
-            var message = status == ReportStatus.Approved
-                ? $"Your report #{report.Id} has been approved by {registrarName}."
-                : $"Your report #{report.Id} has been rejected by {registrarName}. Reason: {rejectionReason}";
-
-            var notification = new Notification
-            {
-                UserId = report.UserId,
-                ReportId = report.Id,
-                Title = title,
-                Message = message,
-                IsRead = false,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _db.Notifications.Add(notification);
-            await _db.SaveChangesAsync();
-        }
+        private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         /// <summary>
         /// Tildeler eller fjerner tildeling av en registerfører til en rapport.
@@ -277,8 +236,7 @@ namespace DigitalObstacleReport.Controllers
 
         /// <summary>
         /// Sletter en rapport permanent fra databasen.
-        /// Sletter først alle tilknyttede notifikasjoner, deretter selve rapporten.
-        /// Oppretter en notifikasjon til piloten om at rapporten er slettet (hvis piloten eksisterer).
+        /// Sletter rapporten og dens tidligere notifikasjoner, og varsler piloten om slettingen (hvis piloten eksisterer).
         /// Redirecter til Index med suksessmelding eller feilmelding hvis rapporten ikke finnes.
         /// </summary>
         [HttpPost]
@@ -293,47 +251,17 @@ namespace DigitalObstacleReport.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Store report info for notification before deletion
             var reportId = report.Id;
-            var userId = report.UserId;
 
-            // Slett tilknyttede notifikasjoner først
+            // Fjern rapportens tidligere varsler og selve rapporten, og varsle piloten om slettingen.
+            // Alt lagres med én SaveChangesAsync.
             var notifications = await _db.Notifications
                 .Where(n => n.ReportId == reportId)
                 .ToListAsync();
             _db.Notifications.RemoveRange(notifications);
-
-            // slett rapport
             _db.Reports.Remove(report);
+            await _notifications.AddDeletionNotificationAsync(report, CurrentUserId);
             await _db.SaveChangesAsync();
-
-            // Lager notifikasjon for piloten
-            if (!string.IsNullOrEmpty(userId))
-            {
-                var registrarName = "a registrar";
-                var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (!string.IsNullOrEmpty(currentUserId))
-                {
-                    var registrar = await _db.Users.FirstOrDefaultAsync(u => u.Id == currentUserId);
-                    if (registrar != null)
-                    {
-                        registrarName = registrar.Email ?? registrar.UserName ?? "a registrar";
-                    }
-                }
-
-                var notification = new Notification
-                {
-                    UserId = userId,
-                    ReportId = reportId,
-                    Title = $"Report #{reportId} deleted",
-                    Message = $"Your report #{reportId} has been deleted by {registrarName}.",
-                    IsRead = false,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                _db.Notifications.Add(notification);
-                await _db.SaveChangesAsync();
-            }
 
             TempData["SuccessMessage"] = $"Report #{reportId} has been deleted.";
             return RedirectToAction(nameof(Index));

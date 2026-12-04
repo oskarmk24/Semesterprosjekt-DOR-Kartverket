@@ -8,6 +8,7 @@ using Moq;
 using DigitalObstacleReport.Controllers;
 using DigitalObstacleReport.Data;
 using DigitalObstacleReport.Models;
+using DigitalObstacleReport.Services;
 using Xunit;
 
 namespace DigitalObstacleReport.Tests
@@ -139,7 +140,7 @@ namespace DigitalObstacleReport.Tests
                 .ReturnsAsync(new List<ApplicationUser>());
 
             var context = ContextFor(userId, role);
-            return new ReportsController(db, userManagerMock.Object)
+            return new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db))
             {
                 ControllerContext = context,
                 TempData = new TempDataDictionary(context.HttpContext, new MockTempDataProvider())

@@ -8,6 +8,7 @@ using Moq;
 using DigitalObstacleReport.Controllers;
 using DigitalObstacleReport.Data;
 using DigitalObstacleReport.Models;
+using DigitalObstacleReport.Services;
 using Xunit;
 
 namespace DigitalObstacleReport.Tests
@@ -51,7 +52,7 @@ namespace DigitalObstacleReport.Tests
                 Mock.Of<IUserStore<ApplicationUser>>(),
                 null!, null!, null!, null!, null!, null!, null!, null!);
 
-            var controller = new ReportsController(db, userManagerMock.Object);
+            var controller = new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db));
             
             // Sett opp TempData
             var httpContext = new DefaultHttpContext();
@@ -122,7 +123,7 @@ namespace DigitalObstacleReport.Tests
                 Mock.Of<IUserStore<ApplicationUser>>(),
                 null!, null!, null!, null!, null!, null!, null!, null!);
 
-            var controller = new ReportsController(db, userManagerMock.Object);
+            var controller = new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db));
             
             var httpContext = new DefaultHttpContext();
             controller.TempData = new TempDataDictionary(httpContext, new MockTempDataProvider());
@@ -186,7 +187,7 @@ namespace DigitalObstacleReport.Tests
                 Mock.Of<IUserStore<ApplicationUser>>(),
                 null!, null!, null!, null!, null!, null!, null!, null!);
 
-            var controller = new ReportsController(db, userManagerMock.Object);
+            var controller = new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db));
             
             var httpContext = new DefaultHttpContext();
             controller.TempData = new TempDataDictionary(httpContext, new MockTempDataProvider());
@@ -259,7 +260,7 @@ namespace DigitalObstacleReport.Tests
                 Mock.Of<IUserStore<ApplicationUser>>(),
                 null!, null!, null!, null!, null!, null!, null!, null!);
 
-            var controller = new ReportsController(db, userManagerMock.Object);
+            var controller = new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db));
             
             var httpContext = new DefaultHttpContext();
             controller.TempData = new TempDataDictionary(httpContext, new MockTempDataProvider());
@@ -316,7 +317,7 @@ namespace DigitalObstacleReport.Tests
                 Mock.Of<IUserStore<ApplicationUser>>(),
                 null!, null!, null!, null!, null!, null!, null!, null!);
 
-            var controller = new ReportsController(db, userManagerMock.Object);
+            var controller = new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db));
             controller.ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
@@ -372,7 +373,7 @@ namespace DigitalObstacleReport.Tests
                 "Registrar"))
                 .ReturnsAsync(false);
 
-            var controller = new ReportsController(db, userManagerMock.Object);
+            var controller = new ReportsController(db, userManagerMock.Object, new ReportNotificationService(db));
             
             var httpContext = new DefaultHttpContext();
             controller.TempData = new TempDataDictionary(httpContext, new MockTempDataProvider());
