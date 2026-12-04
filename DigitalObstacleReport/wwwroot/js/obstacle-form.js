@@ -947,6 +947,9 @@
                             }).addTo(map);
                         }
 
+                        /* Write the restored line back into the form field (setMode() cleared it) */
+                        setLocationLine(latlngs);
+
                         /* Fit map bounds to show entire line */
                         if (polyline) {
                             map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
@@ -970,8 +973,10 @@
                         setMode('point');
                         if (modePoint) modePoint.click();
 
-                        /* Place marker at saved location */
-                        placeOrMoveMarker([lat, lng]);
+                        /* Place marker at saved location. placeOrMoveMarker expects a Leaflet LatLng
+                           (it reads .lat/.lng) and writes the location back into the form field,
+                           which setMode() cleared above. */
+                        placeOrMoveMarker(L.latLng(lat, lng));
 
                         /* Center map on point location */
                         map.setView([lat, lng], 15);
