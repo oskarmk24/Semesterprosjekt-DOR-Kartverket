@@ -49,7 +49,7 @@ namespace newidentitytest.Tests
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new ReportsController(db, userManagerMock.Object);
             
@@ -120,7 +120,7 @@ namespace newidentitytest.Tests
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new ReportsController(db, userManagerMock.Object);
             
@@ -184,7 +184,7 @@ namespace newidentitytest.Tests
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new ReportsController(db, userManagerMock.Object);
             
@@ -257,7 +257,7 @@ namespace newidentitytest.Tests
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new ReportsController(db, userManagerMock.Object);
             
@@ -314,7 +314,7 @@ namespace newidentitytest.Tests
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new ReportsController(db, userManagerMock.Object);
             controller.ControllerContext = new ControllerContext
@@ -364,7 +364,7 @@ namespace newidentitytest.Tests
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
             
             // Mock IsInRoleAsync til å returnere false (ikke Registrar)
             userManagerMock.Setup(m => m.IsInRoleAsync(

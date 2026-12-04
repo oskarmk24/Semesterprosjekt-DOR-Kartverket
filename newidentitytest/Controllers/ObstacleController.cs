@@ -88,7 +88,7 @@ namespace newidentitytest.Controllers
 
             try
             {
-                Report report;
+                Report? report;
                 
                 // Hvis id er satt, oppdater eksisterende draft
                 if (id.HasValue)

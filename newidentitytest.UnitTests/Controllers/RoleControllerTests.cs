@@ -22,11 +22,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             // Mock RoleExistsAsync til å returnere false (rolle eksisterer ikke)
             roleManagerMock.Setup(m => m.RoleExistsAsync("NewRole"))
@@ -68,11 +68,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             // Mock RoleExistsAsync til å returnere true (rolle eksisterer allerede)
             roleManagerMock.Setup(m => m.RoleExistsAsync("ExistingRole"))
@@ -90,7 +90,7 @@ namespace newidentitytest.Tests
             // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.False(controller.ModelState.IsValid);
-            Assert.Contains("already exists", controller.ModelState[""].Errors[0].ErrorMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("already exists", controller.ModelState[""]!.Errors[0].ErrorMessage, StringComparison.OrdinalIgnoreCase);
             
             // Verifiser at CreateAsync IKKE ble kalt
             roleManagerMock.Verify(m => m.CreateAsync(It.IsAny<IdentityRole>()), Times.Never);
@@ -106,11 +106,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new RoleController(roleManagerMock.Object, userManagerMock.Object);
             controller.ControllerContext = new ControllerContext
@@ -124,7 +124,7 @@ namespace newidentitytest.Tests
             // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.False(controller.ModelState.IsValid);
-            Assert.Contains("required", controller.ModelState[""].Errors[0].ErrorMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("required", controller.ModelState[""]!.Errors[0].ErrorMessage, StringComparison.OrdinalIgnoreCase);
         }
 
         // Denne testen dekker den kritiske grenen: Details returnerer NotFound når rolle ikke finnes.
@@ -137,11 +137,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             // Mock FindByIdAsync til å returnere null
             roleManagerMock.Setup(m => m.FindByIdAsync("non-existent-id"))
@@ -170,11 +170,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var controller = new RoleController(roleManagerMock.Object, userManagerMock.Object);
             controller.ControllerContext = new ControllerContext
@@ -199,11 +199,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var user = new ApplicationUser { Id = "user-1", Email = "user@test.com" };
 
@@ -250,11 +250,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var user = new ApplicationUser { Id = "user-1", Email = "user@test.com" };
 
@@ -295,11 +295,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var user = new ApplicationUser { Id = "user-1", Email = "user@test.com" };
 
@@ -345,11 +345,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var role = new IdentityRole { Id = "role-1", Name = "TestRole" };
 
@@ -396,11 +396,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var role = new IdentityRole { Id = "role-1", Name = "Pilot" };
             var users = new List<ApplicationUser>
@@ -446,11 +446,11 @@ namespace newidentitytest.Tests
             // Arrange
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
             
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             // Mock FindByIdAsync til å returnere null
             userManagerMock.Setup(m => m.FindByIdAsync("non-existent-id"))
@@ -530,11 +530,11 @@ namespace newidentitytest.Tests
         {
             var roleManagerMock = new Mock<RoleManager<IdentityRole>>(
                 Mock.Of<IRoleStore<IdentityRole>>(),
-                null, null, null, null);
+                null!, null!, null!, null!);
 
             var userManagerMock = new Mock<UserManager<ApplicationUser>>(
                 Mock.Of<IUserStore<ApplicationUser>>(),
-                null, null, null, null, null, null, null, null);
+                null!, null!, null!, null!, null!, null!, null!, null!);
 
             var user = new ApplicationUser { Id = "user-1", Email = "user@test.com" };
             userManagerMock.Setup(m => m.FindByIdAsync(user.Id)).ReturnsAsync(user);

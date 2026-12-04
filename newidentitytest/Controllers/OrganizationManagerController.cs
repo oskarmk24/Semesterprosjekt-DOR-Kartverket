@@ -67,19 +67,19 @@ namespace newidentitytest.Controllers
 
             // Beregn statistikk over rapporter fra organisasjonens medlemmer
             var totalReports = await _db.Reports
-                .Where(r => organizationUserIds.Contains(r.UserId))
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId))
                 .CountAsync();
 
             var pendingReports = await _db.Reports
-                .Where(r => organizationUserIds.Contains(r.UserId) && r.Status == "Pending")
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == "Pending")
                 .CountAsync();
 
             var approvedReports = await _db.Reports
-                .Where(r => organizationUserIds.Contains(r.UserId) && r.Status == "Approved")
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == "Approved")
                 .CountAsync();
 
             var rejectedReports = await _db.Reports
-                .Where(r => organizationUserIds.Contains(r.UserId) && r.Status == "Rejected")
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == "Rejected")
                 .CountAsync();
 
             ViewBag.Organization = organization;

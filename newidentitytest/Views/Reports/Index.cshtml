@@ -45,7 +45,7 @@
                         string GetSortUrl(string column)
                         {
                             var newSortOrder = (sortBy == column && sortOrder == "asc") ? "desc" : "asc";
-                            return Url.Action("Index", new { sortBy = column, sortOrder = newSortOrder, search = search });
+                            return Url.Action("Index", new { sortBy = column, sortOrder = newSortOrder, search = search }) ?? string.Empty;
                         }
                         
                         string GetSortIcon(string column)

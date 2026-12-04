@@ -52,7 +52,7 @@
                         try
                         {
                             var geo = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(Model.ObstacleLocation);
-                            string type = geo.TryGetProperty("type", out var tEl) ? tEl.GetString() : null;
+                            string? type = geo.TryGetProperty("type", out var tEl) ? tEl.GetString() : null;
                             if (string.Equals(type, "LineString", System.StringComparison.OrdinalIgnoreCase))
                             {
                                 var coords = geo.GetProperty("coordinates");

@@ -46,6 +46,6 @@ namespace newidentitytest.Models
         /// </summary>
         [Required(ErrorMessage = "Map position is required.")]
         [MaxLength(1000)]
-        public string ObstacleLocation { get; set; }
+        public string ObstacleLocation { get; set; } = string.Empty;
     }
 }

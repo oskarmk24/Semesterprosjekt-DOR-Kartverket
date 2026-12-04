@@ -275,7 +275,7 @@ namespace newidentitytest.Controllers
 
             // Lager spørring for rapporter fra disse brukerne
             var query = from r in _context.Reports
-                        where organizationUserIds.Contains(r.UserId)
+                        where r.UserId != null && organizationUserIds.Contains(r.UserId)
                         join u in _context.Users on r.UserId equals u.Id into userJoin
                         from u in userJoin.DefaultIfEmpty()
                         join o in _context.Organizations on u.OrganizationId equals o.Id into orgJoin
@@ -284,7 +284,7 @@ namespace newidentitytest.Controllers
                         {
                             Id = r.Id,
                             CreatedAt = r.CreatedAt,
-                            Sender = u != null ? (u.Email ?? u.UserName) : "(unknown)",
+                            Sender = u != null ? (u.Email ?? u.UserName ?? "(unknown)") : "(unknown)",
                             OrganizationName = o != null ? o.Name : null,
                             ObstacleType = r.ObstacleType,
                             Status = r.Status,

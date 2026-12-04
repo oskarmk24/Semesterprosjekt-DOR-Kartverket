@@ -113,7 +113,7 @@ namespace newidentitytest.Controllers
 						{
 							Id = r.Id,
 							CreatedAt = r.CreatedAt,
-							Sender = u != null ? (u.Email ?? u.UserName) : "(unknown)",
+							Sender = u != null ? (u.Email ?? u.UserName ?? "(unknown)") : "(unknown)",
 							ObstacleType = r.ObstacleType,
                             Status = r.Status,
 							ObstacleLocation = r.ObstacleLocation

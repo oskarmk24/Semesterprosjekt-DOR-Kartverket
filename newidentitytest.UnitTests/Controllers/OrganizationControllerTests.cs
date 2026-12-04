@@ -687,7 +687,7 @@ namespace newidentitytest.Tests
             var viewResult = Assert.IsType<ViewResult>(result);
             var organization = Assert.IsType<Organization>(viewResult.Model);
             Assert.Equal(1, organization.Id);
-            Assert.Equal(1, organization.Users.Count);
+            Assert.Single(organization.Users);
         }
 
         // Denne testen dekker den kritiske grenen: DeleteConfirmed sletter organisasjon.
@@ -905,7 +905,7 @@ namespace newidentitytest.Tests
             // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             var reports = Assert.IsAssignableFrom<List<ReportListItem>>(viewResult.Model);
-            Assert.Equal(1, reports.Count);
+            Assert.Single(reports);
         }
 
         // Denne testen dekker den kritiske tilgangskontroll-grenen: Reports returnerer Forbid for OrganizationManager fra annen organisasjon.
