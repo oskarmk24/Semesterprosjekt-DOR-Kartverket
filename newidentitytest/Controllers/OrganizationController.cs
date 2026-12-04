@@ -10,8 +10,8 @@ namespace newidentitytest.Controllers
     /// <summary>
     /// Controller for administrasjon av organisasjoner.
     /// Støtter CRUD-operasjoner for organisasjoner og visning av rapporter fra organisasjonsmedlemmer.
-    /// Forskjellige operasjoner krever ulike roller: Create/Edit krever Admin/Registrar/OrganizationManager,
-    /// Delete krever Admin/Registrar, mens visning av rapporter har kompleks tilgangskontroll.
+    /// Liste, opprettelse og sletting krever Admin/Registrar. En OrganizationManager kan kun redigere
+    /// sin egen organisasjon, og detaljer/rapporter er kun synlige for Admin/Registrar og organisasjonens medlemmer.
     /// </summary>
     [Authorize]
     public class OrganizationController : Controller
@@ -28,8 +28,9 @@ namespace newidentitytest.Controllers
 
         /// <summary>
         /// Viser liste over alle organisasjoner med tilhørende brukere.
-        /// Sortert alfabetisk etter navn. Tilgjengelig for alle autentiserte brukere.
+        /// Sortert alfabetisk etter navn. Kun for Admin og Registrar, siden listen viser medlemmer i alle organisasjoner.
         /// </summary>
+        [Authorize(Roles = "Admin,Registrar")]
         public async Task<IActionResult> Index()
         {
             var organizations = await _context.Organizations
@@ -41,7 +42,8 @@ namespace newidentitytest.Controllers
 
         /// <summary>
         /// Viser detaljvisning av en spesifikk organisasjon inkludert alle tilhørende brukere.
-        /// Returnerer NotFound hvis organisasjonen ikke finnes.
+        /// Returnerer NotFound hvis organisasjonen ikke finnes, og Forbid hvis brukeren verken er
+        /// Admin/Registrar eller medlem av organisasjonen.
         /// </summary>
         public async Task<IActionResult> Details(int? id)
         {
@@ -59,13 +61,18 @@ namespace newidentitytest.Controllers
                 return NotFound();
             }
 
+            if (!IsAdminOrRegistrar() && !await IsMemberOfOrganizationAsync(organization.Id))
+            {
+                return Forbid();
+            }
+
             return View(organization);
         }
 
         /// <summary>
         /// Viser skjema for å opprette ny organisasjon.
         /// </summary>
-        [Authorize(Roles = "Admin,Registrar,OrganizationManager")]
+        [Authorize(Roles = "Admin,Registrar")]
         public IActionResult Create()
         {
             return View();
@@ -78,7 +85,7 @@ namespace newidentitytest.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Registrar,OrganizationManager")]
+        [Authorize(Roles = "Admin,Registrar")]
         public async Task<IActionResult> Create([Bind("Name,Description")] Organization organization)
         {
             if (ModelState.IsValid)
@@ -93,7 +100,8 @@ namespace newidentitytest.Controllers
 
         /// <summary>
         /// Viser skjema for redigering av eksisterende organisasjon.
-        /// Returnerer NotFound hvis organisasjonen ikke finnes.
+        /// Returnerer NotFound hvis organisasjonen ikke finnes, og Forbid hvis en OrganizationManager
+        /// prøver å redigere en annen organisasjon enn sin egen.
         /// </summary>
         [Authorize(Roles = "Admin,Registrar,OrganizationManager")]
         public async Task<IActionResult> Edit(int? id)
@@ -108,47 +116,56 @@ namespace newidentitytest.Controllers
             {
                 return NotFound();
             }
+
+            if (!await CanEditOrganizationAsync(organization.Id))
+            {
+                return Forbid();
+            }
+
             return View(organization);
         }
 
         /// <summary>
-        /// Oppdaterer en eksisterende organisasjon basert på skjemadata.
-        /// Håndterer DbUpdateConcurrencyException hvis organisasjonen har blitt endret av en annen bruker.
-        /// Validerer modellen og viser feilmeldinger hvis validering feiler.
-        /// Ved suksess: redirecter til Index med suksessmelding.
+        /// Oppdaterer navn og beskrivelse på en eksisterende organisasjon.
+        /// Henter organisasjonen fra databasen og kopierer kun redigerbare felt, slik at
+        /// andre felt (f.eks. CreatedAt) ikke kan overskrives via skjemaet.
+        /// Returnerer Forbid hvis en OrganizationManager prøver å redigere en annen organisasjon enn sin egen.
+        /// Ved suksess: redirecter til Index (Admin/Registrar) eller Details (OrganizationManager).
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Registrar,OrganizationManager")]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,CreatedAt")] Organization organization)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description")] Organization organization)
         {
             if (id != organization.Id)
             {
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            if (!await CanEditOrganizationAsync(id))
             {
-                try
-                {
-                    _context.Update(organization);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = $"Organization '{organization.Name}' updated successfully.";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!OrganizationExists(organization.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
+                return Forbid();
             }
-            return View(organization);
+
+            if (!ModelState.IsValid)
+            {
+                return View(organization);
+            }
+
+            var existing = await _context.Organizations.FindAsync(id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+
+            existing.Name = organization.Name;
+            existing.Description = organization.Description;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Organization '{existing.Name}' updated successfully.";
+            return IsAdminOrRegistrar()
+                ? RedirectToAction(nameof(Index))
+                : RedirectToAction(nameof(Details), new { id });
         }
 
         /// <summary>
@@ -310,13 +327,36 @@ namespace newidentitytest.Controllers
             return View(items);
         }
 
-        /// <summary>
-        /// Hjelpemetode som sjekker om en organisasjon med gitt ID eksisterer i databasen.
-        /// Brukes for concurrency-sjekk i Edit-metoden.
-        /// </summary>
-        private bool OrganizationExists(int id)
+        private bool IsAdminOrRegistrar()
         {
-            return _context.Organizations.Any(e => e.Id == id);
+            return User.IsInRole("Admin") || User.IsInRole("Registrar");
+        }
+
+        /// <summary>
+        /// Sjekker om den innloggede brukeren er medlem av organisasjonen.
+        /// </summary>
+        private async Task<bool> IsMemberOfOrganizationAsync(int organizationId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return false;
+            }
+
+            return await _context.Users.AnyAsync(u => u.Id == userId && u.OrganizationId == organizationId);
+        }
+
+        /// <summary>
+        /// Admin og Registrar kan redigere alle organisasjoner; en OrganizationManager kun sin egen.
+        /// </summary>
+        private async Task<bool> CanEditOrganizationAsync(int organizationId)
+        {
+            if (IsAdminOrRegistrar())
+            {
+                return true;
+            }
+
+            return User.IsInRole("OrganizationManager") && await IsMemberOfOrganizationAsync(organizationId);
         }
     }
 }

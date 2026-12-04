@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -1160,6 +1162,161 @@ namespace newidentitytest.Tests
             var reports = Assert.IsAssignableFrom<List<ReportListItem>>(viewResult.Model);
             Assert.Equal(2, reports.Count);
             Assert.All(reports, r => Assert.Equal("Building", r.ObstacleType));
+        }
+
+        // Denne testen dekker en sikkerhetskritisk gren: piloter kan ikke se andre organisasjoners medlemsliste.
+        // Hva: sikrer at Details returnerer Forbid for brukere som verken er Admin/Registrar eller medlem.
+        // Hvorfor: detaljsiden viser e-postadressene til alle medlemmer i organisasjonen.
+        // Hvordan: seed to organisasjoner, logg inn som pilot i org B, be om detaljer for org A, forvent ForbidResult.
+        [Fact]
+        public async Task Details_UserFromOtherOrganization_ReturnsForbid()
+        {
+            // Arrange
+            await using var db = CreateDbWithTwoOrganizations("Org_Details_OtherOrg_Forbid");
+            var controller = CreateController(db, "pilot-b", "Pilot");
+
+            // Act
+            var result = await controller.Details(1);
+
+            // Assert
+            Assert.IsType<ForbidResult>(result);
+        }
+
+        // Denne testen dekker en sikkerhetskritisk gren: en organisasjonsleder kan ikke åpne redigering av en annen organisasjon.
+        // Hva: sikrer at Edit GET returnerer Forbid når organisasjonslederen tilhører en annen organisasjon.
+        // Hvorfor: rollen OrganizationManager skal kun gi tilgang til egen organisasjon.
+        // Hvordan: logg inn som leder i org B, kall Edit(1), forvent ForbidResult.
+        [Fact]
+        public async Task Edit_Get_OrganizationManagerFromOtherOrg_ReturnsForbid()
+        {
+            // Arrange
+            await using var db = CreateDbWithTwoOrganizations("Org_Edit_Get_OtherOrg_Forbid");
+            var controller = CreateController(db, "manager-b", "OrganizationManager");
+
+            // Act
+            var result = await controller.Edit(1);
+
+            // Assert
+            Assert.IsType<ForbidResult>(result);
+        }
+
+        // Denne testen dekker en sikkerhetskritisk gren: en organisasjonsleder kan ikke endre en annen organisasjon.
+        // Hva: sikrer at Edit POST returnerer Forbid og ikke lagrer endringer for en annen organisasjon.
+        // Hvorfor: tidligere kunne enhver organisasjonsleder endre navn og beskrivelse på alle organisasjoner.
+        // Hvordan: logg inn som leder i org B, send Edit POST for org A, forvent ForbidResult og uendret navn.
+        [Fact]
+        public async Task Edit_Post_OrganizationManagerFromOtherOrg_ReturnsForbidAndDoesNotUpdate()
+        {
+            // Arrange
+            await using var db = CreateDbWithTwoOrganizations("Org_Edit_Post_OtherOrg_Forbid");
+            var controller = CreateController(db, "manager-b", "OrganizationManager");
+
+            // Act
+            var result = await controller.Edit(1, new Organization { Id = 1, Name = "Hijacked" });
+
+            // Assert
+            Assert.IsType<ForbidResult>(result);
+            var org = await db.Organizations.FindAsync(1);
+            Assert.Equal("Org A", org!.Name);
+        }
+
+        // Denne testen dekker den tillatte grenen: en organisasjonsleder kan redigere sin egen organisasjon.
+        // Hva: sikrer at Edit POST lagrer endringer og sender lederen tilbake til detaljsiden (ikke til listen de ikke har tilgang til).
+        // Hvorfor: tilgangssjekken skal ikke blokkere legitim bruk.
+        // Hvordan: logg inn som leder i org B, send Edit POST for org B, assert redirect til Details og oppdatert navn.
+        [Fact]
+        public async Task Edit_Post_OrganizationManagerOwnOrg_UpdatesAndRedirectsToDetails()
+        {
+            // Arrange
+            await using var db = CreateDbWithTwoOrganizations("Org_Edit_Post_OwnOrg");
+            var controller = CreateController(db, "manager-b", "OrganizationManager");
+
+            // Act
+            var result = await controller.Edit(2, new Organization { Id = 2, Name = "Org B renamed", Description = "Updated" });
+
+            // Assert
+            var redirect = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal("Details", redirect.ActionName);
+            var org = await db.Organizations.FindAsync(2);
+            Assert.Equal("Org B renamed", org!.Name);
+            Assert.Equal("Updated", org.Description);
+        }
+
+        // Denne testen dekker overposting: Edit POST skal kun endre navn og beskrivelse.
+        // Hva: sikrer at CreatedAt ikke kan overskrives via skjemaet.
+        // Hvorfor: tidligere ble hele objektet fra skjemaet lagret, inkludert CreatedAt fra et skjult felt.
+        // Hvordan: send Edit POST med en annen CreatedAt, assert at opprinnelig CreatedAt er beholdt.
+        [Fact]
+        public async Task Edit_Post_DoesNotOverwriteCreatedAt()
+        {
+            // Arrange
+            await using var db = CreateDbWithTwoOrganizations("Org_Edit_Post_CreatedAt");
+            var originalCreatedAt = (await db.Organizations.FindAsync(1))!.CreatedAt;
+            var controller = CreateController(db, "admin-1", "Admin");
+
+            // Act
+            await controller.Edit(1, new Organization { Id = 1, Name = "Org A", CreatedAt = new DateTime(2000, 1, 1) });
+
+            // Assert
+            var org = await db.Organizations.FindAsync(1);
+            Assert.Equal(originalCreatedAt, org!.CreatedAt);
+        }
+
+        // Denne testen dekker rollekravene på listen og opprettelse av organisasjoner.
+        // Hva: sikrer at Index og Create kun er tilgjengelig for Admin og Registrar.
+        // Hvorfor: listen viser medlemmer i alle organisasjoner, og [Authorize]-attributter kjøres ikke i enhetstester.
+        // Hvordan: les [Authorize]-attributtet på actionene via refleksjon.
+        [Theory]
+        [InlineData(nameof(OrganizationController.Index))]
+        [InlineData(nameof(OrganizationController.Create))]
+        public void IndexAndCreate_RequireAdminOrRegistrar(string actionName)
+        {
+            var methods = typeof(OrganizationController)
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(m => m.Name == actionName)
+                .ToList();
+
+            Assert.NotEmpty(methods);
+            foreach (var method in methods)
+            {
+                var authorize = method.GetCustomAttribute<AuthorizeAttribute>();
+                Assert.NotNull(authorize);
+                Assert.Equal("Admin,Registrar", authorize!.Roles);
+            }
+        }
+
+        private static ApplicationDbContext CreateDbWithTwoOrganizations(string databaseName)
+        {
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(databaseName)
+                .Options;
+
+            var db = new ApplicationDbContext(options);
+            db.Organizations.Add(new Organization { Id = 1, Name = "Org A", CreatedAt = new DateTime(2025, 9, 1) });
+            db.Organizations.Add(new Organization { Id = 2, Name = "Org B", CreatedAt = new DateTime(2025, 9, 1) });
+            db.Users.Add(new ApplicationUser { Id = "pilot-b", Email = "pilot@b.com", OrganizationId = 2 });
+            db.Users.Add(new ApplicationUser { Id = "manager-b", Email = "manager@b.com", OrganizationId = 2 });
+            db.SaveChanges();
+            db.ChangeTracker.Clear();
+            return db;
+        }
+
+        private static OrganizationController CreateController(ApplicationDbContext db, string userId, string role)
+        {
+            var httpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId),
+                    new Claim(ClaimTypes.Role, role)
+                }, "TestAuth"))
+            };
+
+            return new OrganizationController(db)
+            {
+                ControllerContext = new ControllerContext { HttpContext = httpContext },
+                TempData = new TempDataDictionary(httpContext, new MockTempDataProvider())
+            };
         }
     }
 }
