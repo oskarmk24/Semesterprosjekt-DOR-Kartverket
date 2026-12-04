@@ -46,7 +46,7 @@
                 <form asp-action="RemoveFromOrganization" method="post">
                     <input type="hidden" name="userId" value="@Model.Id" />
                     <button type="submit" 
-                            onclick="return confirm('Remove user from @Model.Organization.Name?')"
+                            data-confirm="Remove user from @Model.Organization.Name?"
                             class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors text-sm">
                         Remove from Organization
                     </button>

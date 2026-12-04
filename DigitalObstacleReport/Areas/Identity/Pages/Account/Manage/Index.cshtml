@@ -34,7 +34,7 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
                             <p class="text-lg font-medium text-gray-900">@Model.Username</p>
                         </div>
-                        <button type="button" onclick="openModal('usernameModal')" 
+                        <button type="button" data-modal-open="usernameModal" 
                            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition-all duration-200">
                             Change
                         </button>
@@ -48,7 +48,7 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
                             <p class="text-lg font-medium text-gray-900 mb-2 break-words">@Model.Email</p>
                         </div>
-                        <button type="button" onclick="openModal('emailModal')" 
+                        <button type="button" data-modal-open="emailModal" 
                            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition-all duration-200">
                             Change
                         </button>
@@ -62,7 +62,7 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
                             <p class="text-gray-900 text-lg">••••••••••••</p>
                         </div>
-                        <button type="button" onclick="openModal('passwordModal')" 
+                        <button type="button" data-modal-open="passwordModal" 
                            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition-all duration-200">
                             Change
                         </button>
@@ -76,7 +76,7 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
                             <p class="text-lg font-medium text-gray-900">@(string.IsNullOrWhiteSpace(Model.Input?.PhoneNumber) ? "Not set" : Model.Input.PhoneNumber)</p>
                         </div>
-                        <button type="button" onclick="openModal('phoneModal')" 
+                        <button type="button" data-modal-open="phoneModal" 
                            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition-all duration-200">
                             Change
                         </button>
@@ -99,7 +99,7 @@
                             <p class="text-sm text-gray-600 mb-4">
                                 Access, download, or delete your personal information. This includes all data associated with your account such as profile details, activity history, and preferences. You have full control over your data in compliance with privacy regulations (GDPR).
                             </p>
-                            <button type="button" onclick="openModal('personalDataModal')" 
+                            <button type="button" data-modal-open="personalDataModal" 
                                class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-lg shadow-sm hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition-all duration-200">
                                 Manage Personal Data
                                 <svg class="w-4 h-4 ml-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -124,11 +124,11 @@
 </div>
 
 <!-- Modal for endre brukernavn -->
-<div id="usernameModal" class="modal-overlay hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+<div id="usernameModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 transform transition-all">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold text-gray-900">Change Username</h2>
-            <button onclick="closeModal('usernameModal')" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
+            <button data-modal-close="usernameModal" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -142,7 +142,7 @@
                        placeholder="Enter new username" />
             </div>
             <div class="flex gap-3 pt-4">
-                <button type="button" onclick="closeModal('usernameModal')" 
+                <button type="button" data-modal-close="usernameModal" 
                         class="flex-1 px-4 py-3 border border-rose-200 text-rose-700 font-medium rounded-xl bg-rose-50 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-100 transition-all">
                     Cancel
                 </button>
@@ -156,11 +156,11 @@
 </div>
 
 <!-- Modal for endre e-post -->
-<div id="emailModal" class="modal-overlay hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+<div id="emailModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 transform transition-all">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold text-gray-900">Change Email</h2>
-            <button onclick="closeModal('emailModal')" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
+            <button data-modal-close="emailModal" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -174,7 +174,7 @@
                        placeholder="Enter new email address" />
             </div>
             <div class="flex gap-3 pt-4">
-                <button type="button" onclick="closeModal('emailModal')" 
+                <button type="button" data-modal-close="emailModal" 
                         class="flex-1 px-4 py-3 border border-rose-200 text-rose-700 font-medium rounded-xl bg-rose-50 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-100 transition-all">
                     Cancel
                 </button>
@@ -188,11 +188,11 @@
 </div>
 
 <!-- Modal for endre passord -->
-<div id="passwordModal" class="modal-overlay hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+<div id="passwordModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 transform transition-all">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold text-gray-900">Change Password</h2>
-            <button onclick="closeModal('passwordModal')" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
+            <button data-modal-close="passwordModal" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -218,7 +218,7 @@
                        placeholder="Confirm new password" />
             </div>
             <div class="flex gap-3 pt-4">
-                <button type="button" onclick="closeModal('passwordModal')" 
+                <button type="button" data-modal-close="passwordModal" 
                         class="flex-1 px-4 py-3 border border-rose-200 text-rose-700 font-medium rounded-xl bg-rose-50 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-100 transition-all">
                     Cancel
                 </button>
@@ -232,11 +232,11 @@
 </div>
 
 <!-- Modal for endre telefonnummer -->
-<div id="phoneModal" class="modal-overlay hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+<div id="phoneModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 transform transition-all">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold text-gray-900">Change Phone Number</h2>
-            <button onclick="closeModal('phoneModal')" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
+            <button data-modal-close="phoneModal" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -251,7 +251,7 @@
                 <span asp-validation-for="Input.PhoneNumber" class="text-gray-700 text-xs font-medium"></span>
             </div>
             <div class="flex gap-3 pt-4">
-                <button type="button" onclick="closeModal('phoneModal')" 
+                <button type="button" data-modal-close="phoneModal" 
                         class="flex-1 px-4 py-3 border border-rose-200 text-rose-700 font-medium rounded-xl bg-rose-50 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-100 transition-all">
                     Cancel
                 </button>
@@ -265,11 +265,11 @@
 </div>
 
 <!-- Modal for personlig data -->
-<div id="personalDataModal" class="modal-overlay hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+<div id="personalDataModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8 transform transition-all">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold text-gray-900">Personal Data Management</h2>
-            <button onclick="closeModal('personalDataModal')" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
+            <button data-modal-close="personalDataModal" type="button" class="text-gray-400 hover:text-gray-600 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -296,42 +296,13 @@
                 </a>
             </div>
             
-            <button type="button" onclick="closeModal('personalDataModal')" 
+            <button type="button" data-modal-close="personalDataModal" 
                     class="w-full px-4 py-3 border border-rose-200 text-rose-700 font-medium rounded-xl bg-rose-50 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-100 transition-all">
                 Cancel
             </button>
         </div>
     </div>
 </div>
-
-<script>
-    // Copilot: Unified modal management system
-    function openModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-    }
-    
-    function closeModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = 'auto';
-        }
-    }
-    
-    // Close modal on outside click
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('modal-overlay')) {
-            closeModal(e.target.id);
-        }
-    });
-</script>
-
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

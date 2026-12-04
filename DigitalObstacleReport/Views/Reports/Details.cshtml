@@ -209,13 +209,13 @@
                         <form asp-action="Approve" method="post" class="flex-1">
                             <input type="hidden" name="id" value="@Model.Report.Id" />
                             <button type="submit"
-                                    onclick="return confirm('Are you sure you want to approve this report?');"
+                                    data-confirm="Are you sure you want to approve this report?"
                                     class="w-full inline-flex justify-center items-center rounded-lg px-4 py-2 bg-green-600 text-white hover:bg-green-700">
                                  Approve Report
                             </button>
                         </form>
                         <button type="button"
-                                onclick="document.getElementById('rejectModal').classList.remove('hidden')"
+                                data-modal-open="rejectModal"
                                 class="flex-1 inline-flex justify-center items-center rounded-lg px-4 py-2 bg-red-600 text-white hover:bg-red-700">
                              Reject Report
                         </button>
@@ -240,7 +240,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.Report.Id" />
                     <button type="submit"
-                            onclick="return confirm('Are you sure you want to delete report #@Model.Report.Id? This action cannot be undone.');"
+                            data-confirm="Are you sure you want to delete report #@Model.Report.Id? This action cannot be undone."
                             class="inline-flex justify-center items-center rounded-lg px-4 py-2 bg-red-600 text-white hover:bg-red-700">
                         Delete Report
                     </button>
@@ -264,7 +264,7 @@
     </div>
 
     @* Rejection modal dialog for entering rejection reason *@
-    <div id="rejectModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
+    <div id="rejectModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
         <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
             <form asp-action="Reject" method="post">
                 <div class="bg-red-600 text-white px-6 py-4 rounded-t-xl">
@@ -285,7 +285,7 @@
                 </div>
                 <div class="px-6 py-4 bg-gray-50 rounded-b-xl flex gap-3 justify-end">
                     <button type="button"
-                            onclick="document.getElementById('rejectModal').classList.add('hidden')"
+                            data-modal-close="rejectModal"
                             class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">
                         Cancel
                     </button>

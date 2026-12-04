@@ -108,9 +108,9 @@
                                 <form asp-controller="Reports" asp-action="Approve" method="post" class="inline">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@r.Id" />
-                                    <button type="submit" class="px-3 py-1 rounded bg-green-600 text-white hover:bg-green-700" onclick="return confirm('Approve report @r.Id?');">Approve</button>
+                                    <button type="submit" class="px-3 py-1 rounded bg-green-600 text-white hover:bg-green-700" data-confirm="Approve report @r.Id?">Approve</button>
                                 </form>
-                                <button type="button" class="px-3 py-1 rounded bg-red-600 text-white hover:bg-red-700" onclick="openRejectModal(@r.Id)">Reject</button>
+                                <button type="button" class="px-3 py-1 rounded bg-red-600 text-white hover:bg-red-700" data-modal-open="registrarRejectModal" data-report-id="@r.Id">Reject</button>
                             </div>
                         </td>
                     </tr>
@@ -120,7 +120,7 @@
     </div>
 
     @* Rejection modal dialog for entering rejection reason *@
-    <div id="registrarRejectModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div id="registrarRejectModal" data-modal class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
             <form id="registrarRejectForm" asp-controller="Reports" asp-action="Reject" method="post">
                 <div class="bg-red-600 text-white px-6 py-4 rounded-t-xl">
@@ -133,7 +133,7 @@
                     <p class="mt-2 text-sm text-gray-500">This message will be shown to the reporter.</p>
                 </div>
                 <div class="px-6 py-4 bg-gray-50 rounded-b-xl flex gap-3 justify-end">
-                    <button type="button" onclick="closeRejectModal()" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">Cancel</button>
+                    <button type="button" data-modal-close="registrarRejectModal" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">Cancel</button>
                     <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700">Confirm Rejection</button>
                 </div>
             </form>
@@ -141,18 +141,3 @@
     </div>
 
 </section>
-
-<script>
-    function openRejectModal(reportId) {
-        var modal = document.getElementById('registrarRejectModal');
-        document.getElementById('rejectReportId').value = reportId;
-        modal.classList.remove('hidden');
-        modal.scrollIntoView({behavior: 'smooth'});
-    }
-    function closeRejectModal() {
-        var modal = document.getElementById('registrarRejectModal');
-        modal.classList.add('hidden');
-        document.getElementById('rejectReportId').value = '';
-        document.getElementById('rejectionReason').value = '';
-    }
-</script>
