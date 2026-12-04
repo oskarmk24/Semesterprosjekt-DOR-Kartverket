@@ -17,18 +17,6 @@
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:7104;http://localhost:5107"
-    },
-    "Container (Dockerfile)": {
-      "commandName": "Docker",
-      "launchBrowser": true,
-      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
-      "environmentVariables": {
-        "ASPNETCORE_HTTPS_PORTS": "8081",
-        "ASPNETCORE_HTTP_PORTS": "8080",
-        "ConnectionStrings__DefaultConnection": "Server=mariadbcontainer;Port=3306;Database=obstacledb;User Id=root;Password=test123;"
-      },
-      "publishAllPorts": true,
-      "useSSL": true
     }
   },
   "$schema": "https://json.schemastore.org/launchsettings.json"

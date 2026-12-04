@@ -45,8 +45,9 @@ services:
       # Container port 8080 mappes til vertsport 5173
       - "5173:8080"
     environment:
-      # Setter miljøvariabel til Development for utviklingsmodus
-      ASPNETCORE_ENVIRONMENT: Development
+      # Kjører i produksjonsmodus: brukere får en generell feilside i stedet for stack traces.
+      # Bytt til Development lokalt for detaljerte feilsider under feilsøking.
+      ASPNETCORE_ENVIRONMENT: Production
       # Connection string til MariaDB containeren
       # Bruker service-navnet 'mariadb' som hostname (Docker DNS)
       ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=obstacledb;User Id=appuser;Password=test123;AllowUserVariables=True;UseAffectedRows=False;"

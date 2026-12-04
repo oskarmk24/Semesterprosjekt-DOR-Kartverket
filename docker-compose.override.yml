@@ -1,8 +1,4 @@
-services:
-  newidentitytest:
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=obstacledb;User Id=appuser;Password=test123;AllowUserVariables=True;UseAffectedRows=False;"
-    depends_on:
-      mariadb:
-        condition: service_healthy
+# Lokale overstyringer for docker-compose.yml (lastes automatisk av `docker compose`
+# og av Visual Studio sitt docker-compose-prosjekt). All konfigurasjon ligger i
+# docker-compose.yml; legg kun til egne, lokale endringer her.
+services: {}
