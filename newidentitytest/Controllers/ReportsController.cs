@@ -98,22 +98,6 @@ namespace newidentitytest.Controllers
         }
 
         /// <summary>
-        /// API-endepunkt som returnerer alle rapporter som JSON.
-        /// Brukes av verktøy og diagnostikk. Returnerer rapporter sortert etter opprettelsesdato (nyeste først).
-        /// Krever autentisering (arver fra [Authorize] på controller-nivå).
-        /// </summary>
-        [HttpGet("/api/reports")]
-        public async Task<IActionResult> GetAll()
-        {
-            // Basic JSON endpoint used by tooling/diagnostics
-            var reports = await _db.Reports
-                .OrderByDescending(r => r.CreatedAt)
-                .ToListAsync();
-            return Ok(reports);
-        }
-
-
-        /// <summary>
         /// Viser detaljvisning av en spesifikk rapport.
         /// Inkluderer informasjon om avsender og tildelt registerfører.
         /// Hvis brukeren har Registrar-rolle, lastes liste over tilgjengelige registerførere for tildeling.

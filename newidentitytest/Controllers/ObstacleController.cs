@@ -201,28 +201,6 @@ namespace newidentitytest.Controllers
         }
 
         /// <summary>
-        /// API-endepunkt som returnerer alle rapporter med lokasjon for kartvisning.
-        /// Returnerer JSON med Id, Type, Height og Location for alle rapporter som har ObstacleLocation.
-        /// Krever autentisering (arver fra [Authorize] på controller-nivå).
-        /// </summary>
-        [HttpGet]
-        [Route("/api/obstacles")]
-        public async Task<IActionResult> GetObstaclesForMap()
-        {
-            var reports = await _dbContext.Reports
-                .Where(r => !string.IsNullOrEmpty(r.ObstacleLocation))
-                .Select(r => new
-                {
-                    Id = r.Id,
-                    Type = r.ObstacleType ?? "Unknown",
-                    Height = r.ObstacleHeight,
-                    Location = r.ObstacleLocation
-                })
-                .ToListAsync();
-            
-            return Ok(reports);
-        }
-        /// <summary>
         /// API-endepunkt som returnerer kun godkjente rapporter for offentlig kartvisning.
         /// Returnerer JSON med Id, Type, Height og Location for rapporter med status "Approved".
         /// Tillater anonym tilgang via [AllowAnonymous] for offentlig visning.
