@@ -1,0 +1,62 @@
+# Bygger løsningen, kjører enhetstestene og verifiserer at Docker-imaget bygger
+# ved hver push og pull request.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      # Testprosjektet refererer webprosjektet, så begge bygges herfra. Løsningsfilen
+      # inneholder også Visual Studio sitt docker-compose-prosjekt, som ikke bygger på Linux.
+      - name: Restore
+        run: dotnet restore newidentitytest.UnitTests/newidentitytest.Tests.csproj
+
+      # Kompilatoradvarsler behandles som feil slik at løsningen forblir advarselsfri.
+      # Advarsler om sårbare pakker (NU1901-NU1904) er unntatt, så en ny advisory
+      # ikke gjør bygget rødt uten at koden er endret.
+      - name: Build
+        run: >
+          dotnet build newidentitytest.UnitTests/newidentitytest.Tests.csproj --no-restore --configuration Release
+          -p:TreatWarningsAsErrors=true
+          -p:WarningsNotAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904
+
+      - name: Test
+        run: >
+          dotnet test newidentitytest.UnitTests/newidentitytest.Tests.csproj --no-build --configuration Release
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build --file newidentitytest/Dockerfile --tag digital-obstacle-report:ci .
