@@ -342,6 +342,25 @@ namespace DigitalObstacleReport.Tests
             Assert.Equal("Updated description", report.ObstacleDescription);
         }
 
+        // Denne testen dekker kartvisningen for piloter (forbedringspunkt fra opprinnelig README).
+        // Hva: sikrer at Obstacle/Map viser kartet i skrivebeskyttet modus.
+        // Hvorfor: tidligere gikk "View Map" til registreringsskjemaet, der piloten kunne sette punkter ved et uhell.
+        [Fact]
+        public async Task Map_ReturnsDataFormViewInReadOnlyMode()
+        {
+            // Arrange
+            await using var db = await CreateDbWithDraftAsync("Obstacle_Map_ReadOnly");
+            var controller = CreateController(db, "pilot-1");
+
+            // Act
+            var result = controller.Map();
+
+            // Assert
+            var view = Assert.IsType<ViewResult>(result);
+            Assert.Equal("DataForm", view.ViewName);
+            Assert.Equal(true, view.ViewData[ObstacleController.ReadOnlyMapKey]);
+        }
+
         private static async Task<ApplicationDbContext> CreateDbWithDraftAsync(string databaseName)
         {
             var options = new DbContextOptionsBuilder<ApplicationDbContext>()

@@ -7,16 +7,18 @@
 @model DigitalObstacleReport.Models.ObstacleData
 
 @{
-    ViewData["Title"] = "Register Obstacle";
-    var isRegistrar = User.IsInRole("Registrar");
+    // Registerførere ser alltid kartet skrivebeskyttet; andre får det via Obstacle/Map.
+    var isReadOnly = User.IsInRole("Registrar")
+        || ViewData[DigitalObstacleReport.Controllers.ObstacleController.ReadOnlyMapKey] is true;
+    ViewData["Title"] = isReadOnly ? "Obstacle Map" : "Register Obstacle";
 }
 
 
 @* Interactive map section for selecting obstacle location *@
-<section id="mapWrapper" class="mx-auto max-w-2xl map-fullscreen" data-read-only="@(isRegistrar ? "true" : "false")">
+<section id="mapWrapper" class="mx-auto max-w-2xl map-fullscreen" data-read-only="@(isReadOnly ? "true" : "false")">
     <div class="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200 p-6 map-card">
         <header class="mb-6">
-            <h1 class="text-2xl font-semibold">@(isRegistrar ? "Obstacle Reports Map" : "Map")</h1>
+            <h1 class="text-2xl font-semibold">@(isReadOnly ? "Approved obstacles" : "Map")</h1>
         </header>
 
         @* Leaflet map container *@
@@ -24,9 +26,9 @@
 
         @* Dynamic hint text that updates when user interacts with map *@
         <div id="coordsHint" class="mt-2 text-sm text-gray-600">
-            @if (isRegistrar)
+            @if (isReadOnly)
             {
-                <text>View all obstacle reports on the map (read-only)</text>
+                <text>Approved obstacles (read-only). Click an obstacle to see its details.</text>
             }
             else
             {
@@ -49,8 +51,8 @@
     </button>
 </section>
 
-@* Registration form section - only visible to non-registrars (pilots) *@
-@if (!isRegistrar)
+@* Registreringsskjema - vises ikke i skrivebeskyttet kartmodus *@
+@if (!isReadOnly)
 {
     <section class="mx-auto max-w-2xl pt-6" id="formSection" style="display:none;">
         <div class="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200 p-6">

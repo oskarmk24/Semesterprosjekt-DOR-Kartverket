@@ -632,7 +632,10 @@
                 updateActive();
                 return container;
             };
-            ctrl.addTo(map);
+            /* Drawing tools are only shown when the user can place obstacles */
+            if (!isReadOnly) {
+                ctrl.addTo(map);
+            }
         })();
 
         /* Switch between point and line drawing modes */

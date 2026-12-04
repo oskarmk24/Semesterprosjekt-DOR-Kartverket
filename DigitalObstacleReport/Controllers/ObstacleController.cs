@@ -19,6 +19,9 @@ namespace DigitalObstacleReport.Controllers
         private readonly ApplicationDbContext _dbContext;
         private readonly ILogger<ObstacleController> _logger;
 
+        /// <summary>ViewData-nøkkel som setter DataForm-siden i skrivebeskyttet kartmodus.</summary>
+        public const string ReadOnlyMapKey = "ReadOnlyMap";
+
         /// <summary>
         /// Initialiserer controlleren med ApplicationDbContext for databaseoperasjoner og en logger for feil.
         /// </summary>
@@ -40,6 +43,17 @@ namespace DigitalObstacleReport.Controllers
                 ViewBag.DraftId = id.Value;
             }
             return View();
+        }
+
+        /// <summary>
+        /// Viser kartet over godkjente hinder uten mulighet til å plassere punkter.
+        /// Bruker samme side som registreringsskjemaet, men i skrivebeskyttet modus.
+        /// </summary>
+        [HttpGet]
+        public IActionResult Map()
+        {
+            ViewData[ReadOnlyMapKey] = true;
+            return View(nameof(DataForm));
         }
 
         /// <summary>
