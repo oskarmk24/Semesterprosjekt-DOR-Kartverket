@@ -94,7 +94,7 @@ namespace DigitalObstacleReport.Controllers
                 if (id.HasValue)
                 {
                     report = await _dbContext.Reports
-                        .FirstOrDefaultAsync(r => r.Id == id.Value && r.UserId == userId && r.Status == "Draft");
+                        .FirstOrDefaultAsync(r => r.Id == id.Value && r.UserId == userId && r.Status == ReportStatus.Draft);
                     
                     if (report == null) return NotFound();
                     
@@ -124,7 +124,7 @@ namespace DigitalObstacleReport.Controllers
                     _dbContext.Reports.Add(report);
                 }
                 
-                report.Status = isDraft ? "Draft" : "Pending";
+                report.Status = isDraft ? ReportStatus.Draft : ReportStatus.Pending;
                 await _dbContext.SaveChangesAsync();
                 
                 if (isDraft)
@@ -162,7 +162,7 @@ namespace DigitalObstacleReport.Controllers
             }
 
             var drafts = await _dbContext.Reports
-                .Where(r => r.UserId == userId && r.Status == "Draft")
+                .Where(r => r.UserId == userId && r.Status == ReportStatus.Draft)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
@@ -184,7 +184,7 @@ namespace DigitalObstacleReport.Controllers
             }
 
             var draft = await _dbContext.Reports
-                .FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId && r.Status == "Draft");
+                .FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId && r.Status == ReportStatus.Draft);
             
             if (draft == null)
             {
@@ -215,7 +215,7 @@ namespace DigitalObstacleReport.Controllers
         public async Task<IActionResult> GetApprovedObstacles()
         {
             var approvedReports = await _dbContext.Reports
-                .Where(r => r.Status == "Approved" && !string.IsNullOrEmpty(r.ObstacleLocation))
+                .Where(r => r.Status == ReportStatus.Approved && !string.IsNullOrEmpty(r.ObstacleLocation))
                 .Select(r => new
                 {
                     Id = r.Id,

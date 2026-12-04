@@ -98,18 +98,7 @@
                         <td class="px-4 py-3">@(!string.IsNullOrWhiteSpace(r.OrganizationName) ? r.OrganizationName : "-")</td>
                         <td class="px-4 py-3">@(r.ObstacleType ?? "-")</td>
                         <td class="px-4 py-3">
-                            @{
-                                var status = r.Status ?? "Pending";
-                                var statusClass = status.ToLowerInvariant() switch
-                                {
-                                    "approved" => "bg-green-100 text-green-800",
-                                    "rejected" => "bg-red-100 text-red-800",
-                                    _ => "bg-yellow-100 text-yellow-800"
-                                };
-                            }
-                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium @statusClass">
-                                @status
-                            </span>
+                            <partial name="_StatusBadge" model="r.Status" />
                         </td>
                         <td class="px-4 py-3">
                             @{

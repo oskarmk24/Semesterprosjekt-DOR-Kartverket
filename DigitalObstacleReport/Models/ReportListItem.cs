@@ -47,7 +47,7 @@ namespace DigitalObstacleReport.Models
         /// Mulige verdier: "Draft" (utkast), "Pending" (venter på behandling), "Approved" (godkjent), "Rejected" (avslått).
         /// Standardverdi er "Pending".
         /// </summary>
-        public string Status { get; set; } = "Pending";
+        public string Status { get; set; } = ReportStatus.Pending;
         
         /// <summary>
         /// Lokasjon til hinderet lagret som GeoJSON-streng.

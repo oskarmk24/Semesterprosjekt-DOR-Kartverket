@@ -71,15 +71,15 @@ namespace DigitalObstacleReport.Controllers
                 .CountAsync();
 
             var pendingReports = await _db.Reports
-                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == "Pending")
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == ReportStatus.Pending)
                 .CountAsync();
 
             var approvedReports = await _db.Reports
-                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == "Approved")
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == ReportStatus.Approved)
                 .CountAsync();
 
             var rejectedReports = await _db.Reports
-                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == "Rejected")
+                .Where(r => r.UserId != null && organizationUserIds.Contains(r.UserId) && r.Status == ReportStatus.Rejected)
                 .CountAsync();
 
             ViewBag.Organization = organization;

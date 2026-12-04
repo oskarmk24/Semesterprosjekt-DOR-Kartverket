@@ -163,14 +163,14 @@ namespace DigitalObstacleReport.Controllers
             }
 
             // Rpport status oppdateres
-            report.Status = "Approved";
+            report.Status = ReportStatus.Approved;
             report.ProcessedAt = DateTime.UtcNow;
             report.RejectionReason = null; // Clear any previous rejection reason
 
             await _db.SaveChangesAsync();
 
             // Lager notifikasjon for piloten
-            await CreateNotificationForPilotAsync(report, "Approved", null);
+            await CreateNotificationForPilotAsync(report, ReportStatus.Approved, null);
 
             TempData["SuccessMessage"] = "Report approved.";
             return RedirectToAction(nameof(Details), new { id });
@@ -203,13 +203,13 @@ namespace DigitalObstacleReport.Controllers
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            report.Status = "Rejected";
+            report.Status = ReportStatus.Rejected;
             report.RejectionReason = rejectionReason;
             report.ProcessedAt = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
 
-            await CreateNotificationForPilotAsync(report, "Rejected", rejectionReason);
+            await CreateNotificationForPilotAsync(report, ReportStatus.Rejected, rejectionReason);
 
             TempData["SuccessMessage"] = "Report rejected.";
             return RedirectToAction(nameof(Details), new { id });
@@ -239,11 +239,11 @@ namespace DigitalObstacleReport.Controllers
                 }
             }
 
-            var title = status == "Approved" 
+            var title = status == ReportStatus.Approved 
                 ? $"Report #{report.Id} approved" 
                 : $"Report #{report.Id} rejected";
 
-            var message = status == "Approved"
+            var message = status == ReportStatus.Approved
                 ? $"Your report #{report.Id} has been approved by {registrarName}."
                 : $"Your report #{report.Id} has been rejected by {registrarName}. Reason: {rejectionReason}";
 

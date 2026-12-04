@@ -43,7 +43,7 @@ namespace DigitalObstacleReport.Controllers
 			ViewBag.ReportCount = reportCount;
 
 			// Hent antall ventende rapporter (effektiv tell-spørring)
-			var pendingCount = await _db.Reports.CountAsync(r => r.Status == "Pending");
+			var pendingCount = await _db.Reports.CountAsync(r => r.Status == ReportStatus.Pending);
 			ViewBag.PendingReportsCount = pendingCount;
 			
 			// Hent de 5 nyeste sakene tildelt den innloggede registerføreren
@@ -52,7 +52,7 @@ namespace DigitalObstacleReport.Controllers
 			if (!string.IsNullOrEmpty(registrarId))
 			{
 				myCases = await _db.Reports
-					.Where(r => r.AssignedRegistrarId == registrarId && r.Status == "Pending")
+					.Where(r => r.AssignedRegistrarId == registrarId && r.Status == ReportStatus.Pending)
 					.OrderByDescending(r => r.CreatedAt)
 					.Take(5)
 					.ToListAsync();
@@ -88,7 +88,7 @@ namespace DigitalObstacleReport.Controllers
 		{
 			// Bygg spørring med joins for å hente bruker- og organisasjonsinformasjon
 			var query = from r in _db.Reports
-						where r.Status == "Pending"
+						where r.Status == ReportStatus.Pending
 						join u in _db.Users on r.UserId equals u.Id into userJoin
 						from u in userJoin.DefaultIfEmpty()
 						join o in _db.Organizations on u.OrganizationId equals o.Id into orgJoin

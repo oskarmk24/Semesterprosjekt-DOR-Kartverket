@@ -52,13 +52,13 @@ namespace DigitalObstacleReport.Controllers
 
 			// Get count of user's drafts
 			var myDraftsCount = await _db.Reports
-				.Where(r => r.UserId == userId && r.Status == "Draft")
+				.Where(r => r.UserId == userId && r.Status == ReportStatus.Draft)
 				.CountAsync();
 			ViewBag.MyDraftsCount = myDraftsCount;
 
 			// Get count of submitted reports (non-drafts)
 			var submittedCount = await _db.Reports
-				.Where(r => r.UserId == userId && r.Status != "Draft")
+				.Where(r => r.UserId == userId && r.Status != ReportStatus.Draft)
 				.CountAsync();
 			ViewBag.SubmittedReportsCount = submittedCount;
 

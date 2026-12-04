@@ -85,7 +85,7 @@ namespace DigitalObstacleReport.Models
         /// Maksimal lengde: 50 tegn.
         /// </summary>
         [MaxLength(50)]
-        public string Status { get; set; } = "Pending";
+        public string Status { get; set; } = ReportStatus.Pending;
 
         /// <summary>
         /// Begrunnelse for avslag av rapporten.

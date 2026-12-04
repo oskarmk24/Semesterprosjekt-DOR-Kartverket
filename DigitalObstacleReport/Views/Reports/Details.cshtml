@@ -20,13 +20,13 @@
         @* Status badge and assigned registrar information *@
         <div class="flex flex-col gap-2">
             <div class="flex items-center gap-2">
-                @if (Model.Report.Status == "Approved")
+                @if (Model.Report.Status == ReportStatus.Approved)
                 {
                     <span class="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-500">
                          Approved
                     </span>
                 }
-                else if (Model.Report.Status == "Rejected")
+                else if (Model.Report.Status == ReportStatus.Rejected)
                 {
                     <span class="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-500">
                          Rejected
@@ -184,7 +184,7 @@
     }
 
         @* Registrar assignment form - only visible to registrars for pending reports *@
-        @if (User.IsInRole("Registrar") && Model.Report.Status == "Pending")
+        @if (User.IsInRole("Registrar") && Model.Report.Status == ReportStatus.Pending)
         {
             var registrarOptions = ViewBag.RegistrarOptions as IEnumerable<dynamic>;
             <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-4">
@@ -229,7 +229,7 @@
         @* Action buttons for Registrar/Admin: Approve, Reject, Delete *@
         @if (User.IsInRole("Registrar") || User.IsInRole("Admin"))
         {
-            @if (Model.Report.Status == "Pending")
+            @if (Model.Report.Status == ReportStatus.Pending)
             {
                 <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
                     <h3 class="font-semibold text-blue-900">Process Report</h3>
