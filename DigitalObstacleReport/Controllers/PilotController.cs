@@ -104,46 +104,12 @@ namespace DigitalObstacleReport.Controllers
 				return Forbid();
 			}
 
-			// Build query for user's reports only
-			var query = from r in _db.Reports
-						where r.UserId == userId
-						join u in _db.Users on r.UserId equals u.Id into gj
-						from u in gj.DefaultIfEmpty()
-						select new DigitalObstacleReport.Models.ReportListItem
-						{
-							Id = r.Id,
-							CreatedAt = r.CreatedAt,
-							Sender = u != null ? (u.Email ?? u.UserName ?? "(unknown)") : "(unknown)",
-							ObstacleType = r.ObstacleType,
-                            Status = r.Status,
-							ObstacleLocation = r.ObstacleLocation
-						};
-
-			// Legger til sortering
-			query = sortBy.ToLower() switch
-			{
-				"id" => sortOrder == "asc" ? query.OrderBy(r => r.Id) : query.OrderByDescending(r => r.Id),
-				"createdat" => sortOrder == "asc" ? query.OrderBy(r => r.CreatedAt) : query.OrderByDescending(r => r.CreatedAt),
-				"obstacletype" => sortOrder == "asc" ? query.OrderBy(r => r.ObstacleType ?? "") : query.OrderByDescending(r => r.ObstacleType ?? ""),
-				"status" => sortOrder == "asc" ? query.OrderBy(r => r.Status) : query.OrderByDescending(r => r.Status),
-				_ => query.OrderByDescending(r => r.CreatedAt)
-			};
-
-			var items = await query.ToListAsync();
-
-			// Legger ved søkefunksjonalitet
-			if (!string.IsNullOrWhiteSpace(search))
-			{
-				var searchLower = search.ToLowerInvariant();
-				items = items.Where(r =>
-						r.Id.ToString().Contains(searchLower) ||
-						((r.ObstacleType ?? string.Empty).ToLowerInvariant().Contains(searchLower)) ||
-						r.CreatedAt.ToString("MMM dd, yyyy").ToLowerInvariant().Contains(searchLower) ||
-						((r.Status ?? string.Empty).ToLowerInvariant().Contains(searchLower)) ||
-						((r.ObstacleLocation ?? string.Empty).ToLowerInvariant().Contains(searchLower))
-					)
-					.ToList();
-			}
+			// Sortering skjer i databasen, fritekstsøket i minnet (se ReportListQueries)
+			var items = (await _db.Reports.Where(r => r.UserId == userId)
+				.ToListItems(_db)
+				.SortBy(sortBy, sortOrder)
+				.ToListAsync())
+				.Search(search);
 
 			// Pass sorting info to view
 			ViewBag.SortBy = sortBy;

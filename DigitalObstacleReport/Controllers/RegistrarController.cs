@@ -86,51 +86,12 @@ namespace DigitalObstacleReport.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Pending(string sortBy = "CreatedAt", string sortOrder = "desc", string search = "")
 		{
-			// Bygg spørring med joins for å hente bruker- og organisasjonsinformasjon
-			var query = from r in _db.Reports
-						where r.Status == ReportStatus.Pending
-						join u in _db.Users on r.UserId equals u.Id into userJoin
-						from u in userJoin.DefaultIfEmpty()
-						join o in _db.Organizations on u.OrganizationId equals o.Id into orgJoin
-						from o in orgJoin.DefaultIfEmpty()
-						select new Models.ReportListItem
-						{
-							Id = r.Id,
-							CreatedAt = r.CreatedAt,
-							Sender = u != null ? (u.Email ?? u.UserName ?? "(unknown)") : "(unknown)",
-							OrganizationName = o != null ? o.Name : null,
-							ObstacleType = r.ObstacleType,
-							Status = r.Status,
-							ObstacleLocation = r.ObstacleLocation
-						};
-
-			// Anvend sortering basert på sortBy-parameteren
-			query = sortBy.ToLower() switch
-			{
-				"id" => sortOrder == "asc" ? query.OrderBy(r => r.Id) : query.OrderByDescending(r => r.Id),
-				"createdat" => sortOrder == "asc" ? query.OrderBy(r => r.CreatedAt) : query.OrderByDescending(r => r.CreatedAt),
-				"sender" => sortOrder == "asc" ? query.OrderBy(r => r.Sender) : query.OrderByDescending(r => r.Sender),
-				"organizationname" => sortOrder == "asc" ? query.OrderBy(r => r.OrganizationName ?? "") : query.OrderByDescending(r => r.OrganizationName ?? ""),
-				"obstacletype" => sortOrder == "asc" ? query.OrderBy(r => r.ObstacleType ?? "") : query.OrderByDescending(r => r.ObstacleType ?? ""),
-				"status" => sortOrder == "asc" ? query.OrderBy(r => r.Status) : query.OrderByDescending(r => r.Status),
-				_ => query.OrderByDescending(r => r.CreatedAt)
-			};
-
-			var items = await query.ToListAsync();
-
-			// Anvend søkefilter i minnet for å unngå EF Core oversettelsesproblemer med komplekse strengoperasjoner
-			if (!string.IsNullOrWhiteSpace(search))
-			{
-				var searchLower = search.ToLowerInvariant();
-				items = items.Where(r =>
-					r.Id.ToString().Contains(searchLower) ||
-					(r.Sender ?? string.Empty).ToLowerInvariant().Contains(searchLower) ||
-					(r.OrganizationName ?? string.Empty).ToLowerInvariant().Contains(searchLower) ||
-					((r.ObstacleType ?? string.Empty).ToLowerInvariant().Contains(searchLower)) ||
-					r.CreatedAt.ToString("MMM dd, yyyy").ToLowerInvariant().Contains(searchLower) ||
-					((r.Status ?? string.Empty).ToLowerInvariant().Contains(searchLower))
-				).ToList();
-			}
+			// Sortering skjer i databasen, fritekstsøket i minnet (se ReportListQueries)
+			var items = (await _db.Reports.Where(r => r.Status == ReportStatus.Pending)
+				.ToListItems(_db)
+				.SortBy(sortBy, sortOrder)
+				.ToListAsync())
+				.Search(search);
 
 			// Passer parametere til view
 			ViewBag.SortBy = sortBy;
