@@ -28,20 +28,20 @@ jobs:
       # Testprosjektet refererer webprosjektet, så begge bygges herfra. Løsningsfilen
       # inneholder også Visual Studio sitt docker-compose-prosjekt, som ikke bygger på Linux.
       - name: Restore
-        run: dotnet restore newidentitytest.UnitTests/newidentitytest.Tests.csproj
+        run: dotnet restore DigitalObstacleReport.Tests/DigitalObstacleReport.Tests.csproj
 
       # Kompilatoradvarsler behandles som feil slik at løsningen forblir advarselsfri.
       # Advarsler om sårbare pakker (NU1901-NU1904) er unntatt, så en ny advisory
       # ikke gjør bygget rødt uten at koden er endret.
       - name: Build
         run: >
-          dotnet build newidentitytest.UnitTests/newidentitytest.Tests.csproj --no-restore --configuration Release
+          dotnet build DigitalObstacleReport.Tests/DigitalObstacleReport.Tests.csproj --no-restore --configuration Release
           -p:TreatWarningsAsErrors=true
           -p:WarningsNotAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904
 
       - name: Test
         run: >
-          dotnet test newidentitytest.UnitTests/newidentitytest.Tests.csproj --no-build --configuration Release
+          dotnet test DigitalObstacleReport.Tests/DigitalObstacleReport.Tests.csproj --no-build --configuration Release
           --logger "trx;LogFileName=test-results.trx"
           --results-directory TestResults
 
@@ -59,4 +59,4 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build image
-        run: docker build --file newidentitytest/Dockerfile --tag digital-obstacle-report:ci .
+        run: docker build --file DigitalObstacleReport/Dockerfile --tag digital-obstacle-report:ci .

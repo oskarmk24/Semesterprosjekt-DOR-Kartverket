@@ -493,7 +493,7 @@ Prosjektet inneholder **76 unit tester** som dekker:
 
 For å kjøre alle unit testene:
 
-dotnet test newidentitytest.UnitTests/newidentitytest.Tests.csproj
+dotnet test DigitalObstacleReport.Tests/DigitalObstacleReport.Tests.csproj
 
 #### HomeController
 - `Index_RegistrarUser_RedirectsToRegistrarDashboard`: Verifiserer rollebasert redirect for Registrar

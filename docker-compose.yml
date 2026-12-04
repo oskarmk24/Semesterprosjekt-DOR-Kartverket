@@ -34,12 +34,12 @@ services:
       start_period: 60s # Gir databasen 60 sekunder til å starte før health check begynner
 
   # ASP.NET Core applikasjonen (Digital Obstacle Report)
-  # Bygger fra Dockerfile i newidentitytest-mappen
-  newidentitytest:
+  # Bygger fra Dockerfile i DigitalObstacleReport-mappen
+  web:
     build:
       context: .
-      dockerfile: newidentitytest/Dockerfile
-    image: newidentitytest:dev
+      dockerfile: DigitalObstacleReport/Dockerfile
+    image: digital-obstacle-report:dev
     ports:
       # Eksponerer applikasjonen på http://localhost:5173
       # Container port 8080 mappes til vertsport 5173
