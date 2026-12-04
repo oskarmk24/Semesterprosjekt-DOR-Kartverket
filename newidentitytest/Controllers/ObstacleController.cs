@@ -17,13 +17,15 @@ namespace newidentitytest.Controllers
     {
         // Database context for å lagre og hente rapporter fra databasen
         private readonly ApplicationDbContext _dbContext;
+        private readonly ILogger<ObstacleController> _logger;
 
         /// <summary>
-        /// Initialiserer controlleren med ApplicationDbContext for databaseoperasjoner.
+        /// Initialiserer controlleren med ApplicationDbContext for databaseoperasjoner og en logger for feil.
         /// </summary>
-        public ObstacleController(ApplicationDbContext dbContext)
+        public ObstacleController(ApplicationDbContext dbContext, ILogger<ObstacleController> logger)
         {
             _dbContext = dbContext;
+            _logger = logger;
         }
 
         /// <summary>
@@ -136,7 +138,9 @@ namespace newidentitytest.Controllers
             }
             catch (DbUpdateException ex)
             {
-                ModelState.AddModelError(string.Empty, "Database error: " + ex.Message);
+                // Detaljene logges på serveren; brukeren får en generell melding uten interne databasedetaljer
+                _logger.LogError(ex, "Failed to save obstacle report for user {UserId}", userId);
+                ModelState.AddModelError(string.Empty, "The report could not be saved. Please try again.");
                 if (id.HasValue) ViewBag.DraftId = id.Value;
                 return View(obstacleData);
             }

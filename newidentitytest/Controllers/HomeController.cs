@@ -83,7 +83,7 @@ namespace newidentitytest.Controllers
             {
                 // Hvis noe går galt, vis en feilmelding
                 _logger.LogError(ex, "Database connection test failed");
-                return View("Index", errorMessage + " " + ex.Message);
+                return View("Index", errorMessage);
             }
         }
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using newidentitytest.Controllers;
 using newidentitytest.Data;
 using newidentitytest.Models;
@@ -55,7 +56,7 @@ namespace newidentitytest.Tests
             });
             await db.SaveChangesAsync();
 
-            var controller = new ObstacleController(db);
+            var controller = new ObstacleController(db, NullLogger<ObstacleController>.Instance);
             controller.ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
@@ -109,7 +110,7 @@ namespace newidentitytest.Tests
             });
             await db.SaveChangesAsync();
 
-            var controller = new ObstacleController(db);
+            var controller = new ObstacleController(db, NullLogger<ObstacleController>.Instance);
             controller.ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
@@ -145,7 +146,7 @@ namespace newidentitytest.Tests
                 .Options;
 
             await using var db = new ApplicationDbContext(options);
-            var controller = new ObstacleController(db);
+            var controller = new ObstacleController(db, NullLogger<ObstacleController>.Instance);
             
             // Sett opp TempData med enkel mock
             var httpContext = new DefaultHttpContext();
@@ -193,7 +194,7 @@ namespace newidentitytest.Tests
                 .Options;
 
             await using var db = new ApplicationDbContext(options);
-            var controller = new ObstacleController(db);
+            var controller = new ObstacleController(db, NullLogger<ObstacleController>.Instance);
             
             // Sett opp TempData med enkel mock
             var httpContext = new DefaultHttpContext();
@@ -260,7 +261,7 @@ namespace newidentitytest.Tests
             });
             await db.SaveChangesAsync();
 
-            var controller = new ObstacleController(db);
+            var controller = new ObstacleController(db, NullLogger<ObstacleController>.Instance);
             controller.ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
