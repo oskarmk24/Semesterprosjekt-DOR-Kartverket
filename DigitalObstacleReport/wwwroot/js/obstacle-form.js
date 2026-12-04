@@ -424,29 +424,40 @@
             return (val !== null && val !== undefined && val !== '') ? (val + ' m') : 'Ikke spesifisert';
         }
 
+        /* Leaflet renders popup and tooltip strings as HTML. Obstacle data comes from users,
+           so every value is escaped before it is put into markup. */
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         /* Helper: Build popup HTML for obstacle markers */
         function buildPopupHtml(label, h, w, lengthText) {
             var html = '<div style="min-width:180px">' +
-                '<div><strong>Type:</strong> ' + label + '</div>' +
-                '<div><strong>Høyde:</strong> ' + h + '</div>';
-            if (lengthText) html += '<div><strong>Lengde:</strong> ' + lengthText + '</div>';
-            html += '<div><strong>Bredde:</strong> ' + w + '</div></div>';
+                '<div><strong>Type:</strong> ' + escapeHtml(label) + '</div>' +
+                '<div><strong>Høyde:</strong> ' + escapeHtml(h) + '</div>';
+            if (lengthText) html += '<div><strong>Lengde:</strong> ' + escapeHtml(lengthText) + '</div>';
+            html += '<div><strong>Bredde:</strong> ' + escapeHtml(w) + '</div></div>';
             return html;
         }
 
-        /* Helper: Build tooltip text for obstacle markers */
+        /* Helper: Build tooltip text for obstacle markers (escaped, since tooltips are HTML too) */
         function buildTooltip(label, h, w, lengthText) {
             var text = label + ' - H:' + h;
             if (lengthText) text += ' - L:' + lengthText;
             if (w !== 'Ikke spesifisert') text += ' - B:' + w;
-            return text;
+            return escapeHtml(text);
         }
 
         /* Helper: Add endpoint circle marker for line obstacles */
         function addEndpointCircle(latlng, label) {
             L.circleMarker(latlng, {
                 radius: 5, color: '#000', weight: 2, fillColor: '#dc2626', fillOpacity: 1
-            }).bindTooltip(label, { permanent: false }).addTo(savedObstaclesLayer);
+            }).bindTooltip(escapeHtml(label), { permanent: false }).addTo(savedObstaclesLayer);
         }
 
         /* Load approved obstacles from database via API endpoint */

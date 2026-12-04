@@ -17,6 +17,8 @@ namespace DigitalObstacleReport.Models
         /// Nullable for å tillate utkast uten type.
         /// </summary>
         [MaxLength(100)]
+        [AllowedValues(Categories.Point, Categories.Line, Categories.Area, Categories.Other, null,
+            ErrorMessage = "Choose one of the obstacle categories.")]
         public string? ObstacleType { get; set; }
 
         /// <summary>
@@ -47,5 +49,17 @@ namespace DigitalObstacleReport.Models
         [Required(ErrorMessage = "Map position is required.")]
         [MaxLength(1000)]
         public string ObstacleLocation { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Kategoriene skjemaet tilbyr (verdiene på kategoriknappene i DataForm).
+        /// Andre verdier avvises, så fritekst fra en manipulert forespørsel ikke kan lagres som type.
+        /// </summary>
+        public static class Categories
+        {
+            public const string Point = "Punkt";
+            public const string Line = "Linje";
+            public const string Area = "Flate";
+            public const string Other = "Annet";
+        }
     }
 }

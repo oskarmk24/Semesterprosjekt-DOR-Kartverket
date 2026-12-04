@@ -75,17 +75,21 @@ namespace DigitalObstacleReport.Controllers
 
             bool isDraft = action == "draft";
             
-            // For drafts: fjern valideringsfeil for alle felt unntatt ObstacleLocation
+            // For drafts: fjern valideringsfeil for høyde og beskrivelse. Typen valideres fortsatt
+            // (tom er lov), slik at et utkast ikke kan lagre en type utenfor kategoriene.
             if (isDraft)
             {
-                ModelState.Remove(nameof(ObstacleData.ObstacleType));
                 ModelState.Remove(nameof(ObstacleData.ObstacleHeight));
                 ModelState.Remove(nameof(ObstacleData.ObstacleDescription));
                 
-                // Valider kun lokasjon for drafts
+                // Lokasjon er påkrevd også for drafts
                 if (string.IsNullOrWhiteSpace(obstacleData.ObstacleLocation))
                 {
                     ModelState.AddModelError(nameof(ObstacleData.ObstacleLocation), "Map position is required.");
+                }
+
+                if (!ModelState.IsValid)
+                {
                     if (id.HasValue) ViewBag.DraftId = id.Value;
                     return View(obstacleData);
                 }

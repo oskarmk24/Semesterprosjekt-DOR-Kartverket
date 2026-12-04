@@ -361,6 +361,32 @@ namespace DigitalObstacleReport.Tests
             Assert.Equal(true, view.ViewData[ObstacleController.ReadOnlyMapKey]);
         }
 
+        // Denne testen dekker valideringen av utkast.
+        // Hva: sikrer at et utkast med valideringsfeil på typen ikke lagres.
+        // Hvorfor: utkast hoppet tidligere over all validering unntatt lokasjon, så en ugyldig type kunne lagres.
+        // Hvordan: legg inn modellfeil på ObstacleType (slik modellbindingen gjør), send som utkast, assert at ingenting lagres.
+        [Fact]
+        public async Task DataForm_DraftWithInvalidType_IsNotSaved()
+        {
+            // Arrange
+            await using var db = await CreateDbWithDraftAsync("Obstacle_Draft_InvalidType");
+            var controller = CreateController(db, "pilot-1");
+            controller.ModelState.AddModelError(nameof(ObstacleData.ObstacleType), "Choose one of the obstacle categories.");
+
+            var data = new ObstacleData
+            {
+                ObstacleLocation = "{\"type\":\"Point\",\"coordinates\":[10.0,59.0]}",
+                ObstacleType = "<b>not a category</b>"
+            };
+
+            // Act
+            var result = await controller.DataForm(data, "draft");
+
+            // Assert
+            Assert.IsType<ViewResult>(result);
+            Assert.Equal(1, await db.Reports.CountAsync()); // kun utkastet som ble seedet
+        }
+
         private static async Task<ApplicationDbContext> CreateDbWithDraftAsync(string databaseName)
         {
             var options = new DbContextOptionsBuilder<ApplicationDbContext>()
